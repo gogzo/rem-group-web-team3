@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InquiryTopic;
+use App\Jobs\ProposeMeeting;
 use App\Mail\NewInquiry;
 use App\Models\Inquiry;
 use App\Models\Property;
@@ -67,6 +68,16 @@ class InquiryController extends Controller
             'message' => $data['message'] ?? null,
             'details' => $details,
         ]);
+
+        // AI scheduler: a queued job proposes a meeting for an admin to confirm. Queuing is one insert; if even that
+        // fails, the inquiry is saved anyway and REM schedules by hand.
+        if (config('rem.ai.enabled')) {
+            try {
+                ProposeMeeting::dispatch($inquiry->id);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
 
         // Notify REM after the response has been sent (defer), so the visitor does not wait for the mail.
         // The inquiry is already saved: a mail problem is logged and does not cost the visitor their message.

@@ -24,6 +24,7 @@ class InquiriesTable
                     ->dateTime('d.m.Y H:i', timezone: config('rem.display_timezone'))
                     ->sortable(),
                 TextColumn::make('status')->badge()->sortable(),
+                TextColumn::make('scheduling_status')->label('Meeting')->badge()->placeholder('—')->toggleable(),
                 TextColumn::make('name')
                     ->description(fn ($record): string => $record->email)
                     ->searchable(['name', 'email', 'phone']),
@@ -40,6 +41,7 @@ class InquiriesTable
                 ViewAction::make(),
                 InquiryResource::statusAction(),
                 InquiryResource::scheduleMeetingAction(),
+                InquiryResource::suggestMeetingAction(),
             ]);
     }
 }

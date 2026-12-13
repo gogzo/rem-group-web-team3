@@ -19,6 +19,7 @@ class ViewInquiry extends ViewRecord
                 ->color('gray')
                 ->url(fn (): string => 'mailto:'.$this->record->email),
             InquiryResource::scheduleMeetingAction(),
+            InquiryResource::suggestMeetingAction(),
             InquiryResource::statusAction(),
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InquiryStatus;
 use App\Enums\InquiryTopic;
+use App\Enums\SchedulingStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,6 +24,7 @@ class Inquiry extends Model
             'topic' => InquiryTopic::class,
             'status' => InquiryStatus::class,
             'details' => 'array',
+            'scheduling_status' => SchedulingStatus::class,
         ];
     }
 

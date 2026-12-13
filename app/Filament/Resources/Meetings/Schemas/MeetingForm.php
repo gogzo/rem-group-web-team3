@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Meetings\Schemas;
 
+use App\Enums\ClientResponse;
 use App\Enums\GoogleSyncStatus;
+use App\Enums\MailStatus;
 use App\Enums\MeetingLocation;
 use App\Enums\MeetingStatus;
 use App\Models\Inquiry;
@@ -22,6 +24,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 
 /**
@@ -41,9 +44,26 @@ class MeetingForm
         $tz = config('rem.display_timezone');
 
         return [
+            // The AI scheduler's reasoning, shown on its proposals (App\Jobs\ProposeMeeting).
+            Section::make('AI proposal')->columnSpanFull()
+                ->icon(Heroicon::OutlinedSparkles)
+                ->visible(fn ($record): bool => $record instanceof Meeting && $record->proposed_by_ai)
+                ->schema([
+                    TextEntry::make('ai_explanation')->hiddenLabel()
+                        ->state(fn ($record): ?string => $record instanceof Meeting ? $record->ai_explanation : null),
+                    TextEntry::make('ai_alternatives_text')->label('Alternatives')
+                        ->state(fn ($record): array => $record instanceof Meeting ? self::alternatives($record) : [])
+                        ->listWithLineBreaks()
+                        ->placeholder('None'),
+                    TextEntry::make('reject_reason')->label('Rejection reason')
+                        ->state(fn ($record): ?string => $record instanceof Meeting ? $record->reject_reason : null)
+                        ->visible(fn ($record): bool => $record instanceof Meeting && filled($record->reject_reason)),
+                ]),
+
             Section::make('Meeting')->columnSpan(2)->schema([
                 TextInput::make('title')->required()->maxLength(255)
-                    ->placeholder('e.g. Viewing: Penthouse Vodno'),
+                    ->placeholder('e.g. Viewing: Penthouse Vodno')
+                    ->helperText('Shown to the client in the email and calendar invite.'),
                 Grid::make(2)->schema([
                     // Shown and entered in Skopje time, stored in UTC.
                     DateTimePicker::make('starts_at')->label('Starts')
@@ -90,6 +110,29 @@ class MeetingForm
                     ->options(fn () => User::query()->where('is_admin', true)->orderBy('name')->pluck('name', 'id'))
                     ->default(fn () => auth()->id())
                     ->required()->native(false),
+                Select::make('locale')->label('Email language')
+                    ->options(['en' => 'English', 'mk' => 'Macedonian'])
+                    ->default('en')->required()->native(false)
+                    ->helperText('Meetings from an inquiry use its language.'),
+                Toggle::make('notify_client')->label('Email the client')
+                    ->default(true)
+                    ->helperText('Confirmation, changes and cancellation, with a calendar invite. Needs the client\'s email.'),
+                TextEntry::make('mail_status')->label('Client email')
+                    ->badge()
+                    ->placeholder('Not sent')
+                    ->state(fn ($record): ?MailStatus => $record instanceof Meeting ? $record->mail_status : null)
+                    ->helperText(fn ($record): ?string => ! $record instanceof Meeting ? null
+                        : ($record->mail_error ?: ($record->mail_sent_at ? 'Last sent '.$record->mail_sent_at->setTimezone(config('rem.display_timezone'))->format('d.m.Y H:i') : null)))
+                    ->visible(fn ($record): bool => $record instanceof Meeting && $record->exists),
+                TextEntry::make('client_response')->label('Client\'s answer')
+                    ->badge()
+                    ->state(fn ($record): ?ClientResponse => $record instanceof Meeting ? $record->client_response : null)
+                    ->helperText(fn ($record): ?string => $record instanceof Meeting && $record->responded_at ? $record->responded_at->setTimezone(config('rem.display_timezone'))->format('d.m.Y H:i') : null)
+                    ->visible(fn ($record): bool => $record instanceof Meeting && $record->client_response !== null),
+                TextEntry::make('history')->label('History')
+                    ->state(fn ($record): array => $record instanceof Meeting ? self::history($record) : [])
+                    ->listWithLineBreaks()
+                    ->visible(fn ($record): bool => $record instanceof Meeting && $record->exists && self::history($record) !== []),
                 TextEntry::make('sync_status')->label('Google Calendar')
                     ->badge()
                     ->placeholder('Not connected')
@@ -100,14 +143,8 @@ class MeetingForm
 
             Section::make('Client')->columnSpan(2)->columns(2)->schema([
                 TextInput::make('client_name')->label('Name')->required()->maxLength(255),
-                TextInput::make('client_email')->label('Email')->email()->maxLength(255)
-                    ->required(fn (Get $get): bool => (bool) $get('invite_client'))
-                    ->validationMessages(['required' => 'An email is needed to invite the client.']),
+                TextInput::make('client_email')->label('Email')->email()->maxLength(255),
                 TextInput::make('client_phone')->label('Phone')->tel()->maxLength(50),
-                Toggle::make('invite_client')->label('Invite the client')
-                    ->helperText('Google emails the client an invitation and any changes.')
-                    ->live()
-                    ->inline(false),
             ]),
 
             Section::make('Linked to')->columnSpan(1)->schema([
@@ -128,6 +165,30 @@ class MeetingForm
                     ->afterStateUpdated(fn (Get $get, Set $set) => self::suggestAddress($get, $set)),
             ]),
         ];
+    }
+
+    /** @return list<string> who confirmed, changed or rejected the meeting, and when */
+    public static function history(Meeting $record): array
+    {
+        $tz = config('rem.display_timezone');
+        $line = fn (string $what, $by, $at) => $at ? $what.' by '.($by?->name ?? 'system').', '.$at->setTimezone($tz)->format('d.m.Y H:i') : null;
+
+        return array_values(array_filter([
+            $record->proposed_by_ai ? 'Proposed by the AI scheduler, '.$record->created_at?->setTimezone($tz)->format('d.m.Y H:i') : null,
+            $line('Confirmed', $record->confirmedBy, $record->confirmed_at),
+            $line('Last changed', $record->changedBy, $record->changed_at),
+            $line('Rejected', $record->rejectedBy, $record->rejected_at),
+        ]));
+    }
+
+    /** @return list<string> */
+    private static function alternatives(Meeting $record): array
+    {
+        $tz = config('rem.display_timezone');
+        $names = User::query()->pluck('name', 'id');
+
+        return array_map(fn (array $alt) => Carbon::parse($alt['starts_at'])->setTimezone($tz)->format('D d M, H:i')
+            .'–'.Carbon::parse($alt['ends_at'])->setTimezone($tz)->format('H:i').' · '.($names[$alt['user_id']] ?? '?'), $record->ai_alternatives ?? []);
     }
 
     private static function inquiryLabel(Inquiry $i): string

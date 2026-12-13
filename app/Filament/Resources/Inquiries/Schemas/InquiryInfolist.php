@@ -3,9 +3,12 @@
 namespace App\Filament\Resources\Inquiries\Schemas;
 
 use App\Enums\PropertyType;
+use App\Filament\Resources\Meetings\MeetingResource;
 use App\Models\Area;
 use App\Models\Inquiry;
+use App\Models\Meeting;
 use Filament\Infolists\Components\KeyValueEntry;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -28,12 +31,28 @@ class InquiryInfolist
             Section::make('Inquiry')->columnSpan(1)->schema([
                 TextEntry::make('status')->badge(),
                 TextEntry::make('topic')->badge()->color('gray'),
+                TextEntry::make('scheduling_status')->label('Meeting')->badge()->placeholder('Not scheduled'),
                 TextEntry::make('property.name.en')
                     ->label('Property')
                     ->visible(fn (Inquiry $record): bool => $record->property_id !== null)
                     ->url(fn (Inquiry $record): ?string => $record->property ? route('en.property', $record->property->slug) : null, shouldOpenInNewTab: true),
                 TextEntry::make('created_at')->label('Received')->dateTime('d.m.Y H:i', timezone: config('rem.display_timezone')),
             ]),
+
+            // Meetings for this inquiry, including AI proposals with the scheduler's explanation.
+            Section::make('Meetings')->columnSpanFull()
+                ->visible(fn (Inquiry $record): bool => $record->meetings()->exists())
+                ->schema([
+                    RepeatableEntry::make('meetings')->hiddenLabel()->columns(4)->schema([
+                        TextEntry::make('starts_at')->label('When')->dateTime('D d M Y, H:i', config('rem.display_timezone')),
+                        TextEntry::make('title')
+                            ->url(fn (Meeting $record): string => MeetingResource::getUrl('edit', ['record' => $record])),
+                        TextEntry::make('status')->badge(),
+                        TextEntry::make('user.name')->label('Owner'),
+                        TextEntry::make('ai_explanation')->label('AI scheduler')->columnSpanFull()
+                            ->visible(fn (Meeting $record): bool => filled($record->ai_explanation)),
+                    ]),
+                ]),
 
             // The topic-specific answers, labelled like the form (InquiryTopic::fields()).
             Section::make('Details')->columnSpan(2)->schema([

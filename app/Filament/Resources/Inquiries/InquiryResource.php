@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Inquiries;
 
 use App\Enums\InquiryStatus;
 use App\Enums\MeetingLocation;
+use App\Enums\MeetingStatus;
 use App\Filament\Resources\Inquiries\Pages\ListInquiries;
 use App\Filament\Resources\Inquiries\Pages\ViewInquiry;
 use App\Filament\Resources\Inquiries\Schemas\InquiryInfolist;
 use App\Filament\Resources\Inquiries\Tables\InquiriesTable;
 use App\Filament\Resources\Meetings\MeetingResource;
 use App\Filament\Resources\Meetings\Schemas\MeetingForm;
+use App\Jobs\ProposeMeeting;
 use App\Models\Inquiry;
 use App\Models\Meeting;
 use BackedEnum;
@@ -101,7 +103,11 @@ class InquiryResource extends Resource
                 $schema->fill(); // keep the form's defaults (owner, status, office address)
                 $property = $record->property;
                 $prefill = [
-                    'title' => $property ? 'Viewing: '.($property->name['en'] ?? $property->slug) : $record->topic->label().': '.$record->name,
+                    // The title is shown to the client, so it is in their language and has no name in it.
+                    'title' => $property
+                        ? ($record->lang === 'mk' ? 'Разгледување: ' : 'Viewing: ').($property->name[$record->lang] ?? $property->name['en'] ?? $property->slug)
+                        : $record->topic->label(),
+                    'locale' => $record->lang,
                     'client_name' => $record->name,
                     'client_email' => $record->email,
                     'client_phone' => $record->phone,
@@ -123,6 +129,24 @@ class InquiryResource extends Resource
                     ->title('Meeting scheduled')
                     ->body($meeting->starts_at->setTimezone(config('rem.display_timezone'))->format('D d M Y, H:i'))
                     ->actions([Action::make('open')->label('Open meeting')->url(MeetingResource::getUrl('edit', ['record' => $meeting]))])
+                    ->send();
+            });
+    }
+
+    /** Ask the AI scheduler for a proposal now (queued). It never books or emails anything by itself. */
+    public static function suggestMeetingAction(): Action
+    {
+        return Action::make('suggestMeeting')
+            ->label('Suggest a meeting')
+            ->icon(Heroicon::OutlinedSparkles)
+            ->color('gray')
+            ->visible(fn (Inquiry $record): bool => config('rem.ai.enabled')
+                && ! $record->meetings()->whereIn('status', [MeetingStatus::Proposed, MeetingStatus::Scheduled])->exists())
+            ->action(function (Inquiry $record): void {
+                ProposeMeeting::dispatch($record->id, manual: true);
+                Notification::make()->success()
+                    ->title('The AI scheduler is on it')
+                    ->body('The proposal appears under Meetings → Proposals in a minute. Nothing is sent to the client until you confirm it.')
                     ->send();
             });
     }
