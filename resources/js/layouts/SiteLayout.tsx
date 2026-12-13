@@ -35,20 +35,33 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 
   // The design jumps to the top instantly on page change (scrollTo with behavior 'instant'). Inertia's scroll
   // reset uses plain scrollTo, which would follow the CSS `scroll-behavior: smooth`, so turn it off during visits.
+  // 'before' rather than 'start': a click on a link whose page was already prefetched (lib/links.tsx) shows the
+  // saved answer without a request, so it fires no 'start'. Prefetches themselves are not page changes.
   useEffect(() => {
     const html = document.documentElement
-    const offStart = router.on('start', (event) => {
+    let timer = 0
+    const restore = () => {
+      clearTimeout(timer)
+      timer = window.setTimeout(() => (html.style.scrollBehavior = ''), 100)
+    }
+    const offBefore = router.on('before', (event) => {
+      if (event.detail.visit.prefetch) return
       preserving.current = event.detail.visit.preserveState === true
       html.style.scrollBehavior = 'auto'
     })
-    const offFinish = router.on('finish', () => {
-      setTimeout(() => (html.style.scrollBehavior = ''), 100)
+    // 'navigate' follows every page change, also one served from the prefetch cache; 'finish' covers visits
+    // that end without one (validation errors, a cancelled visit).
+    const offNavigate = router.on('navigate', restore)
+    const offFinish = router.on('finish', (event) => {
+      if (!event.detail.visit.prefetch) restore()
     })
-    // Back/forward does not fire 'start': treat it as a normal page change.
+    // Back/forward does not fire 'before': treat it as a normal page change.
     const onPop = () => (preserving.current = false)
     window.addEventListener('popstate', onPop)
     return () => {
-      offStart()
+      clearTimeout(timer)
+      offBefore()
+      offNavigate()
       offFinish()
       window.removeEventListener('popstate', onPop)
     }

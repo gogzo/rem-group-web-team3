@@ -37,6 +37,17 @@ No Figma asset URLs in code — every image/SVG is local.
 - Saved/favourite properties: client-side only (localStorage `rem-saved`), as in the design.
 - Commit only when the user asks. Work in phases and stop after each.
 
+## Caching (returning visitors) — details and server config in docs/deployment.md
+- Fonts are self-hosted: `resources/fonts/*.woff2` (Latin + Cyrillic subsets of the Google Fonts files, OFL) with
+  `@font-face` at the top of `resources/css/app.css`, preloaded in `app.blade.php`. Do not add the Google Fonts
+  `@import` back: its stylesheet is cached for one day only and blocks text on the first page of each visit.
+- Pages: `app/Http/Middleware/RevalidatePages` (both language groups in routes/web.php) adds a weak ETag and
+  `no-cache, private`, so a returning browser gets an empty 304. Tested in `tests/Feature/PageCacheTest.php`.
+- Static files: `public/.htaccess` (Apache) / nginx block in docs: `/build/assets` 1 year immutable, photos, favicon
+  and admin assets 30 days; gzip/brotli for text.
+- Internal `Link` (lib/links.tsx) prefetches on hover and keeps the answer 1 minute. Because a click on a prefetched
+  link fires no Inertia `start` event, SiteLayout listens to `before`/`navigate` and ignores prefetch visits.
+
 ## Data model (summary — see migrations for detail)
 areas, amenities, amenity_property (with per-property sort_order), properties, services, faqs, reviews, inquiries,
 site_settings (single row), users (+ is_admin). Enum columns are Postgres CHECK-constrained varchars mirroring app/Enums.
@@ -122,7 +133,7 @@ Enums in `app/Enums`: PropertyType, Deal, ServiceGroup, InquiryStatus, InquiryTo
     borders with rings), mono uppercase labels, porcelain background, site-style buttons, square toggles/FilePond.
     Overrides are unlayered on purpose (Filament's CSS is in @layer components; unlayered always wins).
   - AdminPanelProvider: explicit primary scale (cardinal #c8102e = shade 600, the one Filament uses) and gray scale
-    (porcelain 100, graphite 600, ink 900); Manrope + JetBrains Mono from the same Google Fonts URL as the site;
+    (porcelain 100, graphite 600, ink 900); Manrope + JetBrains Mono from Google Fonts (the public site now serves the same files itself, see Caching);
     brandLogo = resources/js/assets/logo.svg inlined (no copy); `darkMode(false)`;
     favicon = public/favicon.png once it exists (still missing).
   - Rebuild with `npm run build` after theme changes. Full-page CDP screenshots show FilePond previews black

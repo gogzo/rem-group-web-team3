@@ -38,7 +38,12 @@ export function useNavigate() {
   return (to: string) => router.visit(localize(to))
 }
 
+/**
+ * Internal link. It fetches the page while the pointer rests on it (Inertia prefetch, after 75 ms) and keeps
+ * that answer for a minute, so the click shows the page at once and going back and forth does not wait for
+ * the server. A link can turn it off with prefetch={false}.
+ */
 export function Link({ to, ...rest }: Omit<InertiaLinkProps, 'href'> & { to: string }) {
   const localize = useLocalize()
-  return <InertiaLink href={localize(to)} {...rest} />
+  return <InertiaLink href={localize(to)} prefetch cacheFor="1m" {...rest} />
 }

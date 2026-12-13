@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\RevalidatePages;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,8 +28,10 @@ $pages = function () {
     Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:inquiries')->name('inquiries.store');
 };
 
-Route::middleware('locale:en')->name('en.')->group($pages);
-Route::prefix('mk')->middleware('locale:mk')->name('mk.')->group($pages);
+// RevalidatePages: an ETag on every page, so a returning visitor's browser gets "304 Not Modified" and reuses
+// its copy when nothing changed (see the class).
+Route::middleware(['locale:en', RevalidatePages::class])->name('en.')->group($pages);
+Route::prefix('mk')->middleware(['locale:mk', RevalidatePages::class])->name('mk.')->group($pages);
 
 // Not per language: one sitemap lists both. (public/robots.txt was removed so this route answers.)
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
