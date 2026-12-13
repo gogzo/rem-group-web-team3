@@ -254,3 +254,86 @@
 .logo-light .rem-l-5 {
   stroke: #fff;
 }
+
+/* ---------- Prototype page (pages/Prototype.tsx) ---------- */
+@layer components {
+  /* Kinetic headings: each word rises out of its own mask. The mask reaches past the line box so accents
+     (Ќ, Ѓ) and descenders (Д, Ц) are not clipped once the word is in place. */
+  .kinetic-mask {
+    display: inline-block;
+    vertical-align: top;
+    clip-path: inset(-0.35em -0.2em -0.3em -0.2em);
+  }
+  .kinetic-mask > span {
+    display: inline-block;
+    transform: translate3d(0, 140%, 0);
+    transition: transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .kinetic[data-in] .kinetic-mask > span {
+    transform: none;
+  }
+
+  /* Range slider in the brand's line style; --p is the filled share. */
+  .proto-range {
+    appearance: none;
+    height: 28px;
+    background: linear-gradient(var(--color-cardinal), var(--color-cardinal)) 0 50% / var(--p, 50%) 4px no-repeat,
+      linear-gradient(var(--color-porcelain), var(--color-porcelain)) 0 50% / 100% 4px no-repeat;
+    cursor: pointer;
+  }
+  .proto-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--color-ink);
+    background: #fff;
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms;
+  }
+  .proto-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-ink);
+    border-radius: 0;
+    background: #fff;
+  }
+  .proto-range:active::-webkit-slider-thumb {
+    transform: scale(0.9);
+    background: var(--color-cardinal);
+  }
+  .proto-range:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+
+  /* Map points with listings breathe outwards. */
+  .proto-pulse {
+    animation: proto-pulse 1.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  }
+  @keyframes proto-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+}
+
+/* Listings rearranging after a map pick (View Transitions): move with a strong ease-in-out. */
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-mask > span {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

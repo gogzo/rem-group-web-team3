@@ -19,6 +19,10 @@ return [
         'title' => 'Property management in Skopje',
         'description' => 'Rental and property management for owners, investors and diaspora clients: one contact, transparent reporting and clear communication.',
     ],
+    'prototype' => [
+        'title' => 'Prototype — motion and interactions',
+        'description' => 'A prototype of animations and interactive features for the REM website, on real listings.',
+    ],
     'pricing' => [
         'title' => 'Pricing',
         'description' => 'Long-term rental management at a fixed fee. Every other service is quoted once we know your property, so you only pay for what it needs.',

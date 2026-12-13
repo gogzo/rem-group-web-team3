@@ -56,6 +56,21 @@ class PageController extends Controller
     }
 
     /**
+     * Motion and interaction prototype (resources/js/pages/Prototype.tsx): a showcase of animations and interactive
+     * features on real listings. Not linked from the menu and kept out of search results (noindex, not in the sitemap).
+     */
+    public function prototype(): Response
+    {
+        return Inertia::render('Prototype', [
+            'meta' => Seo::page('prototype', index: false),
+            'properties' => fn () => PropertyResource::collection(
+                Property::with('area')->published()->ordered()->limit(12)->get()
+            )->resolve(),
+            'propertyCount' => fn () => Property::published()->count(),
+        ]);
+    }
+
+    /**
      * The home page has deal tabs (All / Sale / Rent / Short stay) that each show the first 5 listings.
      * Send the union of those four top-5 lists, in the site order: filtering it by deal in the browser
      * then gives exactly each tab's first 5, without loading every property.

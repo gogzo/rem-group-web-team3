@@ -23,6 +23,8 @@ $pages = function () {
     Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
     Route::get('/about', [PageController::class, 'about'])->name('about');
     Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+    // Motion and interaction prototype: not linked from the menu, not in the sitemap, noindex.
+    Route::get('/prototype', [PageController::class, 'prototype'])->name('prototype');
     // The form posts to its own language prefix, so the saved inquiry knows which language it was sent in.
     Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:inquiries')->name('inquiries.store');
 };
