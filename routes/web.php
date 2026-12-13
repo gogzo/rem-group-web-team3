@@ -7,6 +7,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\RevalidatePages;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,14 +25,14 @@ $pages = function () {
     Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
     Route::get('/about', [PageController::class, 'about'])->name('about');
     Route::get('/contact', [ContactController::class, 'show'])->name('contact');
-    // Motion and interaction prototype: not linked from the menu, not in the sitemap, noindex.
-    Route::get('/prototype', [PageController::class, 'prototype'])->name('prototype');
     // The form posts to its own language prefix, so the saved inquiry knows which language it was sent in.
     Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:inquiries')->name('inquiries.store');
 };
 
-Route::middleware('locale:en')->name('en.')->group($pages);
-Route::prefix('mk')->middleware('locale:mk')->name('mk.')->group($pages);
+// RevalidatePages: an ETag on every page, so a returning visitor's browser gets "304 Not Modified" and reuses
+// its copy when nothing changed (see the class).
+Route::middleware(['locale:en', RevalidatePages::class])->name('en.')->group($pages);
+Route::prefix('mk')->middleware(['locale:mk', RevalidatePages::class])->name('mk.')->group($pages);
 
 // Attendance answer from the client meeting email: signed link that expires when the meeting starts.
 // The page is in the meeting's language, so it is not registered per language.
