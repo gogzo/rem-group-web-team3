@@ -1,9 +1,16 @@
 # Production image for Render (free web service). Build: assets in Node, app in PHP + Apache.
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+
+# The Filament theme CSS lives in vendor/, so the asset build needs it.
 FROM node:22-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+COPY --from=vendor /app/vendor ./vendor
 RUN npm run build
 
 FROM php:8.3-apache
