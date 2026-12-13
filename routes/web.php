@@ -1,7 +1,35 @@
 <?php
 
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+| Public pages are declared once and registered twice:
+| English without a prefix (route names en.*), Macedonian under /mk (mk.*).
+| Unknown or unpublished slugs end in firstOrFail(), i.e. a 404 (rendered by bootstrap/app.php).
+*/
+$pages = function () {
+    Route::get('/', [PageController::class, 'home'])->name('home');
+    Route::get('/properties', [PropertyController::class, 'index'])->name('properties');
+    Route::get('/property/{slug}', [PropertyController::class, 'show'])->name('property');
+    Route::get('/services', [PageController::class, 'services'])->name('services');
+    Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('service');
+    Route::get('/management', [PageController::class, 'management'])->name('management');
+    Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
+    Route::get('/about', [PageController::class, 'about'])->name('about');
+    Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+    // The form posts to its own language prefix, so the saved inquiry knows which language it was sent in.
+    Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:inquiries')->name('inquiries.store');
+};
+
+Route::middleware('locale:en')->name('en.')->group($pages);
+Route::prefix('mk')->middleware('locale:mk')->name('mk.')->group($pages);
+
+// Not per language: one sitemap lists both. (public/robots.txt was removed so this route answers.)
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');

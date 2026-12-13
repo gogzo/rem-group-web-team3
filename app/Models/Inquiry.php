@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\InquiryStatus;
+use App\Enums\InquiryTopic;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Inquiry extends Model
+{
+    protected $fillable = ['topic', 'property_id', 'lang', 'name', 'email', 'phone', 'message', 'details', 'status'];
+
+    protected $attributes = [
+        'details' => '{}',
+        'status' => 'new',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'topic' => InquiryTopic::class,
+            'status' => InquiryStatus::class,
+            'details' => 'array',
+        ];
+    }
+
+    public function property(): BelongsTo
+    {
+        return $this->belongsTo(Property::class);
+    }
+}

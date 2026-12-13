@@ -2,24 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Seeds the content of the design's data.ts and the admin user. Safe to run again: rows are
+     * matched by slug (or position) and updated instead of duplicated.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            AdminUserSeeder::class,
+            SiteSettingSeeder::class,
+            AreaSeeder::class,
+            ServiceSeeder::class,
+            PropertySeeder::class,
+            FaqSeeder::class,
+            ReviewSeeder::class,
         ]);
     }
 }

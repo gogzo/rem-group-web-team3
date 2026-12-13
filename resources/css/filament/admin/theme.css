@@ -1,0 +1,267 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * REM admin theme: the site's look on top of Filament.
+ * Colours, fonts and the logo are set in AdminPanelProvider; this file only does shape:
+ * square corners, 2px ink frames, hard offset shadows, mono uppercase labels, porcelain background.
+ *
+ * Overrides target Filament's stable `fi-*` classes and are left unlayered on purpose: Filament's own
+ * rules live in @layer components, and unlayered CSS always wins over layered CSS.
+ */
+
+/* Site tokens (resources/css/app.css). */
+:root {
+    --rem-ink: #222222;
+    --rem-graphite: #5a5a5a;
+    --rem-porcelain: #ededed;
+    --rem-cardinal: #c8102e;
+    --rem-frame: 0 0 0 2px var(--rem-ink);
+    --rem-shadow: 6px 6px 0 var(--rem-ink);
+    --rem-shadow-sm: 4px 4px 0 var(--rem-ink);
+}
+
+/* Square corners everywhere: Tailwind's rounded-* utilities read these variables. rounded-full is kept
+   (radio buttons, spinners). */
+@theme {
+    --radius-xs: 0;
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-xl: 0;
+    --radius-2xl: 0;
+    --radius-3xl: 0;
+}
+
+::selection {
+    background: var(--rem-cardinal);
+    color: #fff;
+}
+
+/* ---------- Page ---------- */
+
+.fi-body,
+.fi-simple-layout {
+    background-color: var(--rem-porcelain);
+    color: var(--rem-ink);
+}
+
+.fi-logo svg {
+    display: block;
+    width: auto;
+    height: 100%;
+}
+
+.fi-topbar {
+    box-shadow: 0 2px 0 var(--rem-ink);
+}
+
+@media (min-width: 1024px) {
+    .fi-sidebar {
+        background: #fff;
+        box-shadow: 2px 0 0 var(--rem-ink);
+    }
+}
+
+.fi-header-heading,
+.fi-simple-header-heading {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+}
+
+/* Mono uppercase labels, like the site's eyebrows and spec labels. */
+.fi-sidebar-group-label,
+.fi-breadcrumbs,
+.fi-fo-field-label-content,
+.fi-in-entry-label,
+.fi-ta-header-cell,
+.fi-wi-stats-overview-stat-label,
+.fi-fieldset > legend,
+.fi-badge {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.fi-fo-field-label-content,
+.fi-in-entry-label,
+.fi-ta-header-cell,
+.fi-wi-stats-overview-stat-label {
+    color: var(--rem-graphite);
+}
+
+.fi-section-header-heading,
+.fi-ta-header-heading,
+.fi-modal-heading {
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+/* ---------- Sidebar ---------- */
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--rem-ink);
+    box-shadow: 3px 3px 0 var(--rem-cardinal);
+
+    & > .fi-sidebar-item-label {
+        color: #fff;
+    }
+
+    & > .fi-icon {
+        color: var(--rem-cardinal);
+    }
+}
+
+.fi-sidebar-item-label {
+    font-weight: 700;
+}
+
+/* ---------- Containers: 2px ink frame + hard shadow ---------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-simple-main,
+.fi-modal-window,
+.fi-dropdown-panel {
+    box-shadow: var(--rem-frame), var(--rem-shadow);
+}
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside)
+    > .fi-section-content-ctn,
+.fi-section .fi-section-footer {
+    border-color: var(--rem-ink);
+}
+
+.fi-fieldset {
+    border: 2px solid var(--rem-ink);
+}
+
+/* Login page: the site's red offset shadow. */
+.fi-simple-main {
+    box-shadow: var(--rem-frame), 8px 8px 0 var(--rem-cardinal);
+}
+
+/* ---------- Inputs ---------- */
+
+.fi-input-wrp {
+    box-shadow: var(--rem-frame);
+
+    &:not(.fi-disabled):focus-within {
+        box-shadow: 0 0 0 2px var(--rem-cardinal);
+    }
+
+    &.fi-invalid {
+        box-shadow: 0 0 0 2px var(--color-danger-600);
+    }
+
+    &.fi-disabled {
+        box-shadow: 0 0 0 2px var(--color-gray-300);
+    }
+}
+
+.fi-checkbox-input {
+    border-radius: 0;
+    border: 2px solid var(--rem-ink);
+}
+
+/* Toggles: square. Off = white track with an ink handle; on = cardinal track with a white handle. */
+.fi-toggle {
+    border-radius: 0;
+    border-color: var(--rem-ink);
+
+    & > :first-child {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    &.fi-toggle-off {
+        background: #fff;
+
+        & > :first-child {
+            background: var(--rem-ink);
+        }
+
+        & .fi-icon {
+            color: #fff;
+        }
+    }
+
+    &.fi-toggle-on {
+        background: var(--rem-cardinal);
+    }
+}
+
+/* File uploads (FilePond has its own rounded corners). */
+.filepond--panel-root,
+.filepond--item-panel,
+.filepond--image-preview-wrapper,
+.filepond--file-wrapper,
+.filepond--drop-label {
+    border-radius: 0 !important;
+}
+
+.filepond--panel-root {
+    border: 2px dashed var(--rem-ink);
+}
+
+/* ---------- Buttons: like the site's <Button> ---------- */
+
+.fi-btn {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    box-shadow: var(--rem-frame), var(--rem-shadow-sm);
+    transition:
+        transform 0.2s cubic-bezier(0.7, 0, 0.2, 1),
+        box-shadow 0.2s cubic-bezier(0.7, 0, 0.2, 1),
+        background-color 0.2s;
+
+    &:not(.fi-disabled):not([disabled]):hover {
+        transform: translate(-2px, -2px);
+        box-shadow: var(--rem-frame), 6px 6px 0 var(--rem-ink);
+    }
+
+    &:not(.fi-disabled):not([disabled]):active {
+        transform: translate(2px, 2px);
+        box-shadow: var(--rem-frame);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--rem-cardinal);
+        outline-offset: 3px;
+    }
+}
+
+/* Gray (secondary) buttons: white with ink text, as the site's outline button. */
+.fi-btn.fi-color-gray,
+.fi-btn:not(.fi-color) {
+    background: #fff;
+    color: var(--rem-ink);
+}
+
+/* ---------- Tables, badges, tabs ---------- */
+
+.fi-ta-header-cell {
+    background: var(--rem-porcelain);
+}
+
+.fi-badge {
+    font-size: 0.625rem;
+}
+
+.fi-tabs-item.fi-active {
+    background: var(--rem-ink);
+    color: #fff;
+}
+
+.fi-avatar {
+    border-radius: 0;
+}

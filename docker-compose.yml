@@ -1,0 +1,28 @@
+# Local PostgreSQL for development. PHP/Laravel run on the host; only the database is in Docker.
+# Credentials come from .env (DB_DATABASE, DB_USERNAME, DB_PASSWORD).
+#   docker compose up -d     start
+#   docker compose down      stop (data is kept in the rem-pgdata volume)
+#   docker compose down -v   stop and delete all data
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: rem-postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-rem}
+      POSTGRES_USER: ${DB_USERNAME:-rem}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - rem-pgdata:/var/lib/postgresql/data
+      # Runs once, on first start: creates the separate test database (rem_test).
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-rem} -d ${DB_DATABASE:-rem}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  rem-pgdata:
