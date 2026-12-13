@@ -68,8 +68,10 @@ export default function PropertyCard({ p, size = 'md', index }: { p: PropertySum
             <ArrowUpRight size={18} strokeWidth={2.25} className="transition-transform duration-300 group-hover:rotate-45" />
           </span>
         </div>
-        <div className="mt-auto grid grid-cols-[1fr_auto] border-t-2 border-ink">
-          <div className="mono flex items-center gap-4 px-5 py-3 text-[12px] font-medium">
+        {/* FIX (wrapping): "600 m²" and the price wrapped mid-value at 1024 and 320px. The area never breaks; the price stays
+            on one line from sm (on the smallest phones it may take two lines rather than push the card wider). */}
+        <div className="mt-auto grid grid-cols-[minmax(0,1fr)_fit-content(45%)] border-t-2 border-ink sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="mono flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[12px] font-medium sm:gap-x-4 sm:px-5">
             <span className="flex items-center gap-1.5">
               <BedDouble size={15} strokeWidth={1.75} /> {p.beds}
             </span>
@@ -77,10 +79,10 @@ export default function PropertyCard({ p, size = 'md', index }: { p: PropertySum
               <Bath size={15} strokeWidth={1.75} /> {p.baths}
             </span>
             <span className="flex items-center gap-1.5">
-              <Maximize size={14} strokeWidth={1.75} /> {p.size} m²
+              <Maximize size={14} strokeWidth={1.75} /> <span className="whitespace-nowrap">{p.size} m²</span>
             </span>
           </div>
-          <span className="flex items-center border-l-2 border-ink bg-ink px-4 py-3 text-[14px] font-extrabold text-white transition-colors duration-200 group-hover:bg-cardinal">
+          <span className="flex items-center border-l-2 border-ink bg-ink px-4 py-3 text-right text-[14px] leading-tight font-extrabold text-white transition-colors duration-200 group-hover:bg-cardinal sm:whitespace-nowrap">
             {priceLabel(p, lang)}
             {p.sample && p.price != null && <span className="ml-0.5 text-[11px] text-white/70">*</span>}
           </span>

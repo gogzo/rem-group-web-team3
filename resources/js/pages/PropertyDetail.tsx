@@ -37,7 +37,8 @@ export default function PropertyDetail({
   const specs = [
     { icon: BedDouble, label: t('Bedrooms', 'Спални'), value: p.beds },
     { icon: Bath, label: t('Bathrooms', 'Бањи'), value: p.baths },
-    { icon: Maximize, label: t('Area', 'Површина'), value: `${p.size} m²` },
+    // FIX: "250 / M²" wrapped onto two lines and the uppercase box turned m² into M². Non-breaking space, unit kept lowercase.
+    { icon: Maximize, label: t('Area', 'Површина'), value: <>{p.size} <span className="normal-case">m²</span></> },
     { icon: Building, label: t('Type', 'Тип'), value: tx(TYPES.find((x) => x.value === p.type)!.label) },
   ]
 
@@ -46,7 +47,7 @@ export default function PropertyDetail({
       <section className="border-t-2 border-ink bg-white pt-28 md:pt-32">
         <div className="container-rem">
           <div className="flex items-center justify-between gap-4 text-[14px]">
-            <Link to="/properties" className="mono link-u flex items-center gap-2 text-[12px] font-bold uppercase">
+            <Link to="/properties" className="mono link-u flex min-h-11 items-center gap-2 text-[12px] font-bold uppercase md:min-h-0">
               <ArrowLeft size={16} /> {t('All properties', 'Сите имоти')}
             </Link>
             <div className="flex items-center gap-2">
@@ -75,10 +76,10 @@ export default function PropertyDetail({
                 <MapPin size={17} strokeWidth={1.6} /> {tx(p.location)}
               </p>
             </div>
-            <div className="flex items-stretch border-2 border-ink">
+            <div className="flex items-stretch border-2 border-ink lg:shrink-0">
               <div className="bg-ink px-5 py-3 text-right text-white">
                 <p className="mono text-[11px] font-bold uppercase text-white/70">{t('Price', 'Цена')}</p>
-                <p className="text-[26px] font-extrabold tracking-[-0.03em]">
+                <p className="text-[26px] font-extrabold tracking-[-0.03em] lg:whitespace-nowrap">
                   {priceLabel(p, lang)}
                   {p.sample && p.price != null && <span className="text-[14px] text-white/70"> *</span>}
                 </p>
@@ -112,7 +113,9 @@ export default function PropertyDetail({
                   aria-label={`${t('Show image', 'Прикажи слика')} ${i + 1}`}
                   className={`relative cursor-pointer overflow-hidden border-2 transition-all duration-200 ${img === i ? 'border-cardinal shadow-[4px_4px_0_var(--color-cardinal)]' : 'border-ink opacity-60 grayscale hover:opacity-100 hover:grayscale-0'}`}
                 >
-                  <img src={src} alt="" className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto" />
+                  {/* FIX (gallery): the thumbnails' own heights made the row taller than the 16:10 main photo, leaving a grey gap.
+                      From lg they fill their quarter of the photo's height instead. */}
+                  <img src={src} alt="" className="aspect-[4/3] h-full w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto" />
                 </button>
               ))}
             </div>

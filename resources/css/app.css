@@ -40,7 +40,11 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
+      /* FIX (reduced motion): was 0.01ms. transition-property defaults to "all", so every style change, font-size
+         included, became a tiny transition and lib/fitText.ts read the old size mid-transition: headings were not
+         shrunk and broke mid-word ("ИЗНЕНАДУВА/ЊА.") for every visitor with reduced motion on. Nothing in the code
+         waits for transitionend, so 0s is safe. */
+      transition-duration: 0s !important;
     }
   }
 }
@@ -72,7 +76,8 @@
   .display {
     font-weight: 800;
     letter-spacing: -0.05em;
-    line-height: 0.86;
+    /* FIX (collisions): 0.86 let Cyrillic descenders and accents (Д, Ц, Ќ, Ѓ) touch the next line. */
+    line-height: 0.92;
     text-transform: uppercase;
     overflow-wrap: break-word;
   }
@@ -81,8 +86,11 @@
     letter-spacing: -0.045em;
     line-height: 0.95;
   }
+  /* FIX (invisible text): "color: transparent" also made the currentColor outline transparent, so the outlined word
+     vanished ("Заслужува" in the closing call to action) or, with a text-* colour on it, filled solid (the big "B").
+     Only the fill is made transparent now; the outline takes the element's colour. */
   .outline-text {
-    color: transparent;
+    -webkit-text-fill-color: transparent;
     -webkit-text-stroke: 2px currentColor;
   }
   .outline-text-ink {

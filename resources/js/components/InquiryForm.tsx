@@ -434,7 +434,9 @@ export default function InquiryForm({
                   {tx(f.label)}
                 </label>
               )
-            const span = f.half && !compact ? 'col-span-2 sm:col-span-1' : 'col-span-2'
+            // FIX (cut-off value): at 1024px the form column is narrow, so a half-width select showed "Изберете локациј";
+            // half width again from xl.
+            const span = f.half && !compact ? 'col-span-2 sm:col-span-1 lg:col-span-2 xl:col-span-1' : 'col-span-2'
             if (f.type === 'select')
               return (
                 <label key={f.k} className={`relative block ${span}`}>

@@ -41,19 +41,25 @@ export default function Contact() {
             {rows.map((r) => {
               const inner = (
                 <>
-                  <r.icon size={20} />
-                  <span className="mono w-24 shrink-0 text-[11px] font-bold uppercase text-graphite group-hover:text-white/70">{r.label}</span>
-                  <span className="min-w-0 truncate text-[16px] font-extrabold">{r.value}</span>
+                  {/* FIX (cut-off values): on phones the address and Instagram handle were cut with "…", the icons shrank
+                      and e-mails broke mid-word. On phones the label now sits above the value (grid, icon spanning both
+                      rows); from sm the row is one line again. */}
+                  {/* Wrapper, not a class on the icon: the Instagram icon is a custom component that ignores className. */}
+                  <span className="row-span-2 grid shrink-0 place-items-center">
+                    <r.icon size={20} />
+                  </span>
+                  <span className="mono col-start-2 w-24 shrink-0 text-[11px] font-bold uppercase text-graphite group-hover:text-white/70">{r.label}</span>
+                  <span className="col-start-2 min-w-0 text-[16px] font-extrabold [overflow-wrap:anywhere]">{r.value}</span>
                 </>
               )
               return (
                 <li key={r.label} className="border-b-2 border-ink">
                   {r.href ? (
-                    <a href={r.href} target={r.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group flex items-center gap-4 px-5 py-5 transition-colors duration-200 hover:bg-ink hover:text-white">
+                    <a href={r.href} target={r.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group grid grid-cols-[20px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-5 py-5 transition-colors duration-200 sm:flex sm:gap-4 hover:bg-ink hover:text-white">
                       {inner}
                     </a>
                   ) : (
-                    <div className="group flex items-center gap-4 px-5 py-5">{inner}</div>
+                    <div className="group grid grid-cols-[20px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-5 py-5 sm:flex sm:gap-4">{inner}</div>
                   )}
                 </li>
               )

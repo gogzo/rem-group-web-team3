@@ -55,8 +55,11 @@ const VARIANTS: Record<Variant, string> = {
   ghost: 'text-ink border-transparent hover:text-cardinal px-0',
 }
 
+// FIX (overflow): labels never wrapped, so on 320-390px phones a long Macedonian label ("ПРЕПУШТЕТЕ НИ ГО ИМОТОТ",
+// "УСЛУГИ ЗА СОПСТВЕНИЦИ") ran past the screen edge. Below sm a label may wrap inside the button (min height instead
+// of a fixed one); from sm up it stays on one line as designed.
 const base =
-  'group/btn inline-flex items-center justify-center gap-3 border-2 px-6 h-13 text-[13px] font-extrabold uppercase tracking-[0.08em] transition-[transform,box-shadow,background-color,color] duration-200 ease-[cubic-bezier(0.7,0,0.2,1)] cursor-pointer whitespace-nowrap hover:-translate-x-[3px] hover:-translate-y-[3px] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50'
+  'group/btn inline-flex items-center justify-center gap-3 border-2 px-6 min-h-13 max-w-full py-3 text-center text-[13px] leading-tight font-extrabold uppercase tracking-[0.08em] transition-[transform,box-shadow,background-color,color] duration-200 ease-[cubic-bezier(0.7,0,0.2,1)] cursor-pointer sm:h-13 sm:py-0 sm:whitespace-nowrap hover:-translate-x-[3px] hover:-translate-y-[3px] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50'
 
 export function Button({
   variant = 'primary',
@@ -82,7 +85,7 @@ export function Button({
         <ArrowUpRight
           size={18}
           strokeWidth={2.25}
-          className="transition-transform duration-300 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 group-hover/btn:rotate-45"
+          className="shrink-0 transition-transform duration-300 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 group-hover/btn:rotate-45"
         />
       )}
     </>

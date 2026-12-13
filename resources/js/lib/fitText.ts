@@ -69,11 +69,16 @@ function longestRun(el: HTMLElement): number {
  * join it to the word before with a non-breaking space. Only touches text nodes that change.
  */
 const CONNECTOR = /[ \t\n]+([&/·–—-])(?=\s|$)/g
+/**
+ * FIX (orphans): a one-letter word ("и", "а", English "a") was left alone on a line ("3D РЕНДЕРИРАЊЕ / И /
+ * ВИЗУЕЛИЗАЦИЈА"). It is joined to the word after it with a non-breaking space, as Macedonian typesetting does.
+ */
+const ONE_LETTER = /(^|[ \t\n ])([иаИАaA])[ \t\n]+(?=\S)/g
 function glueConnectors(el: HTMLElement) {
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const text = n.nodeValue ?? ''
-    const glued = text.replace(CONNECTOR, ' $1')
+    const glued = text.replace(CONNECTOR, ' $1').replace(ONE_LETTER, '$1$2 ')
     if (glued !== text) n.nodeValue = glued
   }
 }

@@ -68,8 +68,10 @@ export default function Management() {
                         <span className="mono text-[12px] font-bold text-cardinal">[0{i + 1}]</span>
                       </div>
                       <h3 data-fit className="mt-8 text-[26px] leading-[0.98] font-extrabold tracking-[-0.03em] uppercase">{tx(s.name)}</h3>
-                      <p className={`mt-3 text-[15px] leading-relaxed ${featured ? 'text-white/70' : 'text-graphite'}`}>{tx(s.short)}</p>
-                      <div className={`mt-auto flex items-center justify-between border-t-2 pt-6 ${featured ? 'border-white/40' : 'border-ink'} mt-8`}>
+                      {/* FIX (spacing): the divider had both mt-auto and mt-8, so the description's last line sat on it.
+                          The gap is now on the description; the divider still goes to the bottom of the card. */}
+                      <p className={`mt-3 mb-8 text-[15px] leading-relaxed ${featured ? 'text-white/70' : 'text-graphite'}`}>{tx(s.short)}</p>
+                      <div className={`mt-auto flex items-center justify-between border-t-2 pt-6 ${featured ? 'border-white/40' : 'border-ink'}`}>
                         <span className="mono text-[13px] font-bold uppercase">{s.price ? tx(s.price) : t('Tailored proposal', 'Прилагодена понуда')}</span>
                         <ArrowUpRight size={22} strokeWidth={2.25} className="transition-transform duration-300 group-hover:rotate-45" />
                       </div>

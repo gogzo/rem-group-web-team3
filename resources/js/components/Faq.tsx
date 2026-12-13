@@ -19,13 +19,17 @@ export default function Faq() {
                 aria-expanded={isOpen}
                 aria-controls={`faq-${i}`}
                 onClick={() => setOpen(isOpen ? null : i)}
-                className="group flex w-full cursor-pointer items-center gap-5 px-5 py-6 text-left md:px-7"
+                className="group flex w-full cursor-pointer items-center gap-3 px-5 py-6 text-left sm:gap-5 md:px-7"
               >
-                <span className={`mono w-10 shrink-0 text-[12px] font-bold tabular-nums ${isOpen ? 'text-cardinal' : 'text-graphite'}`}>
+                <span className={`mono w-9 shrink-0 text-[12px] sm:w-10 font-bold tabular-nums ${isOpen ? 'text-cardinal' : 'text-graphite'}`}>
                   [{String(i + 1).padStart(2, '0')}]
                 </span>
+                {/* FIX (overflow): on 320px phones a long word ("МЕНАЏИРАЊЕТО") was wider than the space between the
+                    number and the button and pushed out of the box. min-w-0 lets the text column shrink, data-fit
+                    (lib/fitText.ts) lowers the size only for a question whose longest word does not fit. */}
                 <span
-                  className={`flex-1 text-[18px] font-extrabold tracking-[-0.02em] uppercase transition-transform duration-300 md:text-[21px] ${isOpen ? '' : 'group-hover:translate-x-1.5'}`}
+                  data-fit
+                  className={`min-w-0 flex-1 text-[18px] font-extrabold tracking-[-0.02em] uppercase transition-transform duration-300 md:text-[21px] ${isOpen ? '' : 'group-hover:translate-x-1.5'}`}
                 >
                   {tx(f.q)}
                 </span>

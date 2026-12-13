@@ -46,12 +46,14 @@ export default function Pricing() {
         )}
       />
       <section className="border-t-2 border-ink bg-white pb-24 md:pb-32">
-        <div className="container-rem grid gap-5 lg:grid-cols-3">
+        {/* grid-cols-1 (minmax(0, 1fr)): without it the phone column grew to the width of "ПРИЛАГОДЕНО" (536px on a
+            390px screen) before fitText could shrink it. */}
+        <div className="container-rem grid grid-cols-1 gap-5 lg:grid-cols-3">
           {plans.map((p, i) => {
             const s = serviceBySlug(p.slug)
             if (!s) return null
             return (
-              <Reveal key={p.slug} delay={i * 100} className={`flex flex-col border-2 border-ink p-8 md:p-10 ${p.featured ? 'bg-ink text-white shadow-[10px_10px_0_var(--color-cardinal)] lg:-translate-y-4' : 'bg-white'}`}>
+              <Reveal key={p.slug} delay={i * 100} className={`flex flex-col border-2 border-ink p-8 md:p-10 lg:p-8 xl:p-10 ${p.featured ? 'bg-ink text-white shadow-[10px_10px_0_var(--color-cardinal)] lg:-translate-y-4' : 'bg-white'}`}>
                 <div className="flex items-center justify-between">
                   <Icon name={s.icon} size={26} />
                   {p.featured && (
@@ -59,8 +61,12 @@ export default function Pricing() {
                   )}
                 </div>
                 <h2 className="mt-10 text-[24px] leading-[1] font-extrabold tracking-[-0.03em] uppercase">{tx(s.name)}</h2>
+                {/* FIX (overflow): "ПРИЛАГОДЕНО" at a fixed 64px is wider than a card on phones and on 1024-1440px
+                    laptops, so it was cut off and pushed the page sideways. data-fit (lib/fitText.ts) lowers the size
+                    only when the word does not fit; min-w-0 lets the flex item be narrower than its text, so the
+                    width it has can be measured. "€50" keeps its full size. */}
                 <p className="mt-6 flex items-baseline gap-2">
-                  <span className="text-[64px] font-extrabold leading-none tracking-[-0.06em] uppercase">{p.price}</span>
+                  <span data-fit className="min-w-0 text-[64px] font-extrabold leading-none tracking-[-0.06em] uppercase">{p.price}</span>
                   {p.unit && <span className={`mono text-[13px] font-bold ${p.featured ? 'text-white/80' : 'text-graphite'}`}>{p.unit}</span>}
                 </p>
                 <p className={`mt-4 text-[15px] leading-relaxed ${p.featured ? 'text-white/70' : 'text-graphite'}`}>{p.note}</p>

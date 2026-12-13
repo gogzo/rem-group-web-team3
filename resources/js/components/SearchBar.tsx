@@ -29,7 +29,7 @@ export function Field({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full cursor-pointer appearance-none bg-transparent pr-6 text-[15px] font-extrabold text-ink uppercase tracking-[-0.01em] outline-none"
+        className="mt-0.5 min-h-11 w-full cursor-pointer appearance-none bg-transparent pr-6 text-[15px] font-extrabold text-ink uppercase tracking-[-0.01em] outline-none md:mt-1.5 md:min-h-0"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -37,7 +37,7 @@ export function Field({
           </option>
         ))}
       </select>
-      <ChevronDown size={16} strokeWidth={2.25} className="pointer-events-none absolute right-0 bottom-0.5 text-ink transition-transform duration-200 group-hover:translate-y-0.5" />
+      <ChevronDown size={16} strokeWidth={2.25} className="pointer-events-none absolute right-0 bottom-3.5 text-ink md:bottom-0.5 transition-transform duration-200 group-hover:translate-y-0.5" />
     </label>
   )
 }
@@ -86,23 +86,26 @@ export default function SearchBar() {
           </button>
         ))}
       </div>
-      <div className="flex flex-col gap-5 p-5 md:flex-row md:items-stretch md:gap-0 md:p-0">
+      {/* FIX (cut-off values): from md up the three fields and the button shared one row, so on tablets and
+          1024px laptops the values were cut ("СИТЕ ЛОКА", "БИЛО КОЈ Т"). Up to xl they now sit in a 2×2 grid;
+          from xl (1280px) on, in one row as designed. */}
+      <div className="grid gap-5 p-5 md:grid-cols-2 md:gap-0 md:p-0 xl:flex xl:items-stretch">
         <Field
-          className="md:flex-1 md:border-r-2 md:border-ink md:px-5 md:py-5"
+          className="md:border-r-2 md:border-b-2 md:border-ink md:px-5 md:py-5 xl:flex-1 xl:border-b-0"
           label={t('Location', 'Локација')}
           value={area}
           onChange={setArea}
           options={[{ value: '', label: t('All locations', 'Сите локации') }, ...AREAS.map((a) => ({ value: a.value, label: tx(a.label) }))]}
         />
         <Field
-          className="md:flex-1 md:border-r-2 md:border-ink md:px-5 md:py-5"
+          className="md:border-b-2 md:border-ink md:px-5 md:py-5 xl:flex-1 xl:border-r-2 xl:border-b-0"
           label={t('Property type', 'Тип на имот')}
           value={type}
           onChange={setType}
           options={[{ value: '', label: t('Any type', 'Било кој тип') }, ...TYPES.map((a) => ({ value: a.value, label: tx(a.label) }))]}
         />
         <Field
-          className="md:flex-1 md:border-r-2 md:border-ink md:px-5 md:py-5"
+          className="md:border-r-2 md:border-ink md:px-5 md:py-5 xl:flex-1"
           label={t('Budget', 'Буџет')}
           value={max}
           onChange={setMax}

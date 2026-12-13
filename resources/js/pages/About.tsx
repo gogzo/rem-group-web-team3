@@ -14,7 +14,8 @@ export default function About() {
   ]
   return (
     <>
-      <section className="border-t-2 border-ink bg-white pt-36 md:pt-44">
+      {/* FIX (spacing): no bottom padding, so the address tag and the photo's red shadow sat on the section divider. */}
+      <section className="border-t-2 border-ink bg-white pt-36 pb-20 md:pt-44 md:pb-28">
         <div className="container-rem">
           <Reveal>
             <Eyebrow>{t('About REM', 'За REM')}</Eyebrow>
@@ -51,7 +52,7 @@ export default function About() {
           <Reveal>
             <Eyebrow>{t('What guides us', 'Што нè води')}</Eyebrow>
           </Reveal>
-          <div data-fit-group className="mt-12 grid gap-[2px] overflow-hidden border-2 border-ink bg-ink md:grid-cols-2 lg:grid-cols-4">
+          <div data-fit-group className="mt-12 grid grid-cols-1 gap-[2px] overflow-hidden border-2 border-ink bg-ink md:grid-cols-2 lg:grid-cols-4">
             {values.map((v, i) => (
               <Reveal key={v.title} delay={i * 90} className="group bg-white p-8 pt-10 transition-colors duration-300 hover:bg-cardinal hover:text-white md:min-h-80">
                 <span className="mono text-[12px] font-bold text-cardinal group-hover:text-white">[0{i + 1}]</span>

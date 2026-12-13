@@ -30,7 +30,8 @@ export default function Footer() {
   const SERVICES = useServices()
   const localize = useLocalize()
   const col = 'mono border-b-2 border-white/35 pb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-white'
-  const lnk = 'link-u text-[15px] text-white/80 transition-colors hover:text-white'
+  // FIX (touch targets): on phones each footer link was an 18px-tall target; now 44px (rows lose their gap instead).
+  const lnk = 'link-u inline-flex min-h-11 items-center text-[15px] text-white/80 transition-colors hover:text-white md:min-h-0'
   return (
     <footer className="border-t-2 border-ink bg-ink text-white">
       <div className="container-rem pt-20 pb-10 md:pt-28">
@@ -73,7 +74,7 @@ export default function Footer() {
           </div>
           <div className="col-span-6 md:col-span-3 lg:col-span-2">
             <p className={col}>{t('Properties', 'Имоти')}</p>
-            <ul className="mt-6 space-y-3">
+            <ul className="mt-4 md:mt-6 md:space-y-3">
               <li><Link className={lnk} to="/properties?deal=sale">{t('For sale', 'За продажба')}</Link></li>
               <li><Link className={lnk} to="/properties?deal=rent">{t('For rent', 'За издавање')}</Link></li>
               <li><Link className={lnk} to="/properties?deal=short">{t('Short-term stays', 'Краток престој')}</Link></li>
@@ -83,7 +84,7 @@ export default function Footer() {
           </div>
           <div className="col-span-6 md:col-span-4 lg:col-span-3">
             <p className={col}>{t('Services', 'Услуги')}</p>
-            <ul className="mt-6 space-y-3">
+            <ul className="mt-4 md:mt-6 md:space-y-3">
               {SERVICES.map((s) => (
                 <li key={s.slug}>
                   <Link className={lnk} to={`/services/${s.slug}`}>
@@ -95,23 +96,23 @@ export default function Footer() {
           </div>
           <div className="col-span-12 md:col-span-5 lg:col-span-3">
             <p className={col}>{t('Contact', 'Контакт')}</p>
-            <ul className="mt-6 space-y-4 text-[15px] text-white/80">
+            <ul className="mt-4 text-[15px] text-white/80 md:mt-6 md:space-y-4">
               <li>
-                <a href={CONTACT.phoneHref} className="flex items-center gap-3 hover:text-white">
+                <a href={CONTACT.phoneHref} className="flex min-h-11 items-center gap-3 hover:text-white md:min-h-0">
                   <Phone size={17} strokeWidth={1.5} /> {CONTACT.phone}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 hover:text-white">
+                <a href={`mailto:${CONTACT.email}`} className="flex min-h-11 items-center gap-3 hover:text-white md:min-h-0">
                   <Mail size={17} strokeWidth={1.5} /> {CONTACT.email}
                 </a>
               </li>
               <li>
-                <a href={CONTACT.instagramHref} target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-white">
+                <a href={CONTACT.instagramHref} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-3 hover:text-white md:min-h-0">
                   <InstagramIcon size={17} /> {CONTACT.instagram}
                 </a>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-3 py-2.5 md:py-0">
                 <MapPin size={17} strokeWidth={1.5} className="mt-0.5 shrink-0" /> {tx(CONTACT.address)}
               </li>
             </ul>
@@ -135,8 +136,8 @@ export default function Footer() {
         <div className="mono mt-12 flex flex-col gap-5 border-t-2 border-white/35 pt-8 text-[12px] text-white/60 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} REM Real Estate Management. {t('All rights reserved.', 'Сите права задржани.')}</p>
           <div className="flex items-center gap-6">
-            <Link to="/about" className="hover:text-white">{t('About', 'За нас')}</Link>
-            <Link to="/pricing" className="hover:text-white">{t('Pricing', 'Цени')}</Link>
+            <Link to="/about" className="inline-flex min-h-11 items-center hover:text-white md:min-h-0">{t('About', 'За нас')}</Link>
+            <Link to="/pricing" className="inline-flex min-h-11 items-center hover:text-white md:min-h-0">{t('Pricing', 'Цени')}</Link>
             <LangSwitch light />
           </div>
         </div>

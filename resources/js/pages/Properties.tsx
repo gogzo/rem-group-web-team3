@@ -91,12 +91,19 @@ export default function Properties({ properties, dealCounts }: { properties: Pag
         </div>
       </section>
 
+      {/* FIX (overlap): the sticky filter bar's parent was the whole page, so it stayed pinned over the closing red
+          band. The bar and the results now share a wrapper, and the bar lets go when the results end. */}
+      <div>
       <div className="sticky top-20 z-30 border-y-2 border-ink bg-white">
-        <div className="container-rem flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center justify-between gap-3">
-            <div className="-mx-1 overflow-x-auto px-1 pb-1">
+        {/* Tabs and filters only fit side by side from 2xl; below that they take two rows (on 1024-1366px the row cut
+            the tabs off). */}
+        <div className="container-rem flex flex-col gap-4 py-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+          <div className="flex min-w-0 items-center justify-between gap-3 2xl:shrink-0">
+            {/* FIX (staircase tabs): SegmentTabs always adds flex-wrap, which beat a plain flex-nowrap, so the tabs
+                wrapped and the pinned bar took a quarter of a phone screen. They now stay on one line and scroll. */}
+            <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1">
               <SegmentTabs
-                className="flex-nowrap"
+                className="flex-nowrap!"
                 label={t('Listing type', 'Тип на оглас')}
                 value={deal}
                 onChange={(v) => {
@@ -144,7 +151,7 @@ export default function Properties({ properties, dealCounts }: { properties: Pag
               />
             )}
             <Field
-              className={`lg:w-28 ${fieldCls}`}
+              className={`lg:w-32 ${fieldCls}`}
               label={t('Bedrooms', 'Спални')}
               value={beds}
               onChange={setBeds}
@@ -182,12 +189,12 @@ export default function Properties({ properties, dealCounts }: { properties: Pag
             <p aria-live="polite">
               <strong className="text-ink">{total}</strong> {total === 1 ? t('property', 'имот') : t('properties', 'имоти')}
             </p>
-            <button type="button" onClick={reset} className="link-u flex cursor-pointer items-center gap-1.5 font-bold hover:text-cardinal">
+            <button type="button" onClick={reset} className="link-u flex min-h-11 cursor-pointer items-center gap-1.5 font-bold hover:text-cardinal md:min-h-0">
               <RotateCcw size={14} /> {t('Reset filters', 'Ресетирај')}
             </button>
           </div>
           {results.length ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
               {results.map((p, i) => (
                 <div key={p.id} className="slide-in" style={{ animationDelay: `${i * 60}ms` }}>
                   <PropertyCard p={p} index={(properties.currentPage - 1) * properties.perPage + i} />
@@ -245,6 +252,7 @@ export default function Properties({ properties, dealCounts }: { properties: Pag
           </p>
         </div>
       </section>
+      </div>
       <FinalCta />
     </>
   )

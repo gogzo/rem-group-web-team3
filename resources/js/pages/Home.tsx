@@ -85,7 +85,7 @@ function Hero() {
               <p className="mono border-b-2 border-ink pb-2 text-[11px] font-bold uppercase">{t('One partner for', 'Еден партнер за')}</p>
               <ul className="grid grid-cols-2 text-[13px] font-extrabold uppercase">
                 {services.map((s, i) => (
-                  <li key={s} className={`flex items-center gap-2.5 border-b-2 border-ink py-2.5 ${i % 2 === 0 ? 'border-r-2 pr-2' : 'pl-3'}`}>
+                  <li key={s} className={`flex min-w-0 items-center gap-2 border-b-2 border-ink py-2.5 text-[12px] xl:gap-2.5 xl:text-[13px] ${i % 2 === 0 ? 'border-r-2 pr-2' : 'pl-3'}`}>
                     <span className="mono text-[10px] text-cardinal tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                     {s}
                   </li>
@@ -122,7 +122,9 @@ function Hero() {
                 360°
               </span>
             </div>
-            <div className="relative z-10 mt-6 lg:absolute lg:right-auto lg:-bottom-16 lg:-left-[12%] lg:mt-0 lg:w-[96%]">
+            {/* FIX (overlap): -12% pulled the search bar over the right half of the "Еден партнер за" list (it hid
+                "Опремување" and "Чистење"); -5% still overlaps the photo's edge but clears the list. */}
+            <div className="relative z-10 mt-6 lg:absolute lg:right-auto lg:-bottom-16 lg:-left-[5%] lg:mt-0 lg:w-[96%]">
               <SearchBar />
             </div>
           </Reveal>
@@ -216,7 +218,7 @@ function Journeys() {
 
           <Reveal delay={120} className="group relative flex flex-col overflow-hidden border-2 border-ink bg-ink text-white lg:-ml-0.5 lg:mt-24 lg:shadow-[10px_10px_0_var(--color-cardinal)]">
             <div className="relative flex flex-1 flex-col p-8 md:p-12">
-              <span className="display outline-text pointer-events-none absolute top-4 right-6 text-[140px] text-white/40 md:text-[200px]" aria-hidden>B</span>
+              <span className="display outline-text pointer-events-none absolute top-4 right-6 text-[140px] text-white/30 lg:text-[200px]" aria-hidden>B</span>
               <span className="mono relative w-fit border-2 border-white bg-cardinal px-3 py-1.5 text-[11px] font-bold uppercase">
                 [B] {t('Owners', 'Сопственици')}
               </span>
@@ -336,9 +338,9 @@ function Ecosystem() {
             <h2 className="display mt-6 text-[40px] md:text-[72px] xl:text-[92px]">
               {t('Everything Your Property Needs.', 'Сè што му треба на вашиот имот.')}{' '}
               {/* FIX (design overlap): a plain background fills the font's full ~1.2em letter height, but .display
-                  lines are 0.86em apart, so it covered the line above. The ink band is now a 0.9em gradient
+                  lines are 0.86em apart, so it covered the line above. The ink band is now a one-line (0.92em) gradient
                   strip centred on the capitals. */}
-              <span className="bg-[linear-gradient(var(--color-ink),var(--color-ink))] bg-[length:100%_0.9em] bg-center bg-no-repeat px-[0.1em] text-white [box-decoration-break:clone]">
+              <span className="bg-[linear-gradient(var(--color-ink),var(--color-ink))] bg-[length:100%_0.92em] bg-center bg-no-repeat px-[0.1em] text-white [box-decoration-break:clone]">
                 {t('Under One Roof.', 'Под еден покрив.')}
               </span>
             </h2>
@@ -350,7 +352,7 @@ function Ecosystem() {
                 'Осум услуги, една контакт-точка. Менаџирањето со имоти е во центарот на сè што правиме.',
               )}
             </p>
-            <Link to="/services" className="mono link-u mt-5 ml-6 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase text-cardinal">
+            <Link to="/services" className="mono link-u mt-3 ml-6 inline-flex min-h-11 items-center gap-1.5 text-[12px] md:mt-5 md:min-h-0 font-bold uppercase text-cardinal">
               {t('All services', 'Сите услуги')} <ArrowUpRight size={15} strokeWidth={2.25} />
             </Link>
           </div>
@@ -379,10 +381,11 @@ function Ecosystem() {
           <Reveal className="md:col-span-3 lg:col-span-4">
             <Bento n={4} slug="buy-sell" tone="image" className="h-full min-h-[380px]" />
           </Reveal>
-          <Reveal className="md:col-span-3 lg:col-span-5" delay={80}>
+          <Reveal className="md:col-span-3 lg:col-span-4 2xl:col-span-5" delay={80}>
             <Bento n={5} slug="furnishing" tone="image" className="h-full min-h-[380px]" />
           </Reveal>
-          <Reveal className="md:col-span-6 lg:col-span-3" delay={160}>
+          {/* 4/5/3 columns left ~220px for the 3D card text below 2xl (one or two words a line): equal thirds until 2xl. */}
+          <Reveal className="md:col-span-6 lg:col-span-4 2xl:col-span-3" delay={160}>
             <Bento n={6} slug="visualization" tone="white" className="h-full min-h-[380px]" />
           </Reveal>
           <Reveal className="md:col-span-4 lg:col-span-8">
@@ -414,8 +417,10 @@ function Featured() {
   return (
     <section className="border-t-2 border-ink bg-white py-24 md:py-36">
       <div className="container-rem">
-        <Reveal className="flex flex-col gap-10 border-b-2 border-ink pb-10 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
+        {/* FIX (wrapping tabs): next to the heading the tabs wrapped (a staircase on phones, "Краток престој" alone at
+            1366). They sit beside it only from xl, never shrink there, and scroll sideways on phones. */}
+        <Reveal className="flex flex-col gap-10 border-b-2 border-ink pb-10 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0 max-w-3xl">
             <Eyebrow>{t('Featured properties', 'Издвоени имоти')}</Eyebrow>
             <h2 className="display mt-6 text-[40px] md:text-[72px]">
               {t('Exceptional Spaces.', 'Исклучителни простори.')}
@@ -423,7 +428,9 @@ function Featured() {
               <span className="outline-text-ink">{t('Exceptional Opportunities.', 'Исклучителни можности.')}</span>
             </h2>
           </div>
+          <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1 xl:shrink-0">
           <SegmentTabs
+            className="flex-nowrap!"
             label={t('Filter properties', 'Филтрирај имоти')}
             value={deal}
             onChange={setDeal}
@@ -433,6 +440,7 @@ function Featured() {
               count: dealCounts[d.value],
             }))}
           />
+          </div>
         </Reveal>
 
         <div key={deal} className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12">
@@ -477,7 +485,10 @@ export function ManagementSignature() {
           <Eyebrow light>{t('Signature service · Property management', 'Главна услуга · Менаџирање со имот')}</Eyebrow>
           <h2 className="display mt-8 text-[clamp(30px,8.4vw,124px)]">
             <span className="block">{t('Your Property.', 'Вашиот имот.')}</span>
-            <span className="mt-[0.06em] inline bg-cardinal px-[0.08em] [box-decoration-break:clone]">
+            {/* FIX (design overlap): same as "Under One Roof." in Ecosystem. A plain red background filled the font's
+                full letter height (~1.2em) while .display lines are 0.86em apart, so each red line covered half of
+                the line above ("Вашиот имот." and "Наша"). The band is now a strip one line (0.92em) tall, centred on the capitals. */}
+            <span className="bg-[linear-gradient(var(--color-cardinal),var(--color-cardinal))] bg-[length:100%_0.92em] bg-center bg-no-repeat px-[0.08em] [box-decoration-break:clone]">
               {t('Our Responsibility.', 'Наша одговорност.')}
             </span>
           </h2>
@@ -561,7 +572,8 @@ export function HowItWorks({ tone = 'white' }: { tone?: 'white' | 'porcelain' })
           <div className="col-span-12 lg:col-span-8">
             <Eyebrow>{t('How it works', 'Како функционира')}</Eyebrow>
             <h2 className="display mt-6 text-[40px] md:text-[72px]">
-              {t('Four steps to', 'Четири чекори до')} <br className="hidden md:block" />
+              {/* FIX (orphan): the forced break left "ДО" alone on a line on 768-1279px screens; it applies from xl. */}
+              {t('Four steps to', 'Четири чекори до')} <br className="hidden xl:block" />
               {t('a carefree property', 'безгрижен имот')}
               <Dot />
             </h2>
@@ -573,7 +585,9 @@ export function HowItWorks({ tone = 'white' }: { tone?: 'white' | 'porcelain' })
               as="li"
               key={i}
               delay={i * 110}
-              className={`group relative flex flex-col bg-white p-7 transition-colors duration-300 hover:bg-ink hover:text-white md:p-8 ${i > 0 ? 'border-t-2 border-ink md:border-t-0' : ''} ${i % 2 === 1 ? 'md:border-l-2' : ''} ${i >= 2 ? 'md:border-t-2 lg:border-t-0' : ''} ${i > 0 ? 'lg:border-l-2' : ''}`}
+              // FIX (half diamonds): each card is its own layer (scroll reveal), so the next card covered the right half
+              // of the diamond on this card's edge. Earlier cards now sit above later ones.
+              className={`group relative flex flex-col bg-white p-7 transition-colors duration-300 hover:bg-ink hover:text-white md:p-8 ${['lg:z-30', 'lg:z-20', 'lg:z-10', ''][i] ?? ''} ${i > 0 ? 'border-t-2 border-ink md:border-t-0' : ''} ${i % 2 === 1 ? 'md:border-l-2' : ''} ${i >= 2 ? 'md:border-t-2 lg:border-t-0' : ''} ${i > 0 ? 'lg:border-l-2' : ''}`}
             >
               <div className="flex items-center justify-between">
                 <span className={`size-4 ${i === 0 ? 'bg-cardinal' : 'border-2 border-current'}`} />
@@ -638,7 +652,7 @@ export function WhyRem() {
                 as="li"
                 key={i}
                 delay={i * 60}
-                className="group grid grid-cols-[56px_1fr] gap-x-4 border-b-2 border-ink p-6 transition-colors duration-200 last:border-b-0 hover:bg-ink hover:text-white"
+                className="group grid grid-cols-[56px_minmax(0,1fr)] gap-x-4 border-b-2 border-ink p-6 transition-colors duration-200 last:border-b-0 hover:bg-ink hover:text-white"
               >
                 <span className="mono pt-1 text-[12px] font-bold text-cardinal tabular-nums">[{String(i + 1).padStart(2, '0')}]</span>
                 <div className="transition-transform duration-300 group-hover:translate-x-1.5">
@@ -687,7 +701,10 @@ export function FinalCta() {
       <div className="container-rem relative py-24 md:py-36">
         <Reveal>
           <p className="mono mb-8 w-fit border-2 border-white px-3 py-1.5 text-[11px] font-bold uppercase">{t('Start with REM', 'Почнете со REM')}</p>
-          <h2 className="display max-w-5xl text-[52px] md:text-[112px] xl:text-[136px]">
+          {/* FIX (overlap): on 1024-1366px the heading ran into the dark striped panel on the right; it now keeps the
+              same right margin as the row below it (fitText lowers the size when a word no longer fits). Its own line
+              height: the tail of "У" in "Заслужува" met the accent of "Ќ" in "Повеќе" below it. */}
+          <h2 className="display max-w-5xl text-[52px] leading-[1.08] md:text-[112px] lg:mr-[22%] lg:pr-10 xl:text-[136px]">
             {t('Your Property', 'Вашиот имот')} <br />
             <span className="outline-text">{t('Deserves', 'Заслужува')}</span> {t('More.', 'Повеќе.')}
           </h2>

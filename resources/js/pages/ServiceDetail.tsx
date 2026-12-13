@@ -59,7 +59,7 @@ export default function ServiceDetail({ service: s }: { service?: Service }) {
               </div>
             </Reveal>
             <Reveal className="col-span-12 lg:col-span-6" delay={120}>
-              <div className="relative overflow-hidden border-2 border-ink shadow-[10px_10px_0_var(--color-cardinal)]">
+              <div className="relative overflow-hidden border-2 border-ink bg-porcelain shadow-[10px_10px_0_var(--color-cardinal)]">
                 <img src={s.image} alt="" className="aspect-[4/3] w-full object-cover lg:aspect-[5/6]" />
                 <span className="mono absolute top-0 right-0 border-b-2 border-l-2 border-ink bg-white px-3 py-1.5 text-[11px] font-bold">[{String(idx + 1).padStart(2, '0')}/08]</span>
               </div>
@@ -76,7 +76,7 @@ export default function ServiceDetail({ service: s }: { service?: Service }) {
           </Reveal>
           <ul className="col-span-12 grid gap-[2px] border-2 border-ink bg-ink md:grid-cols-2 lg:col-span-8">
             {s.includes.map((x, i) => (
-              <Reveal as="li" key={i} delay={i * 50} className="group flex items-start gap-4 bg-white p-6 transition-colors duration-200 hover:bg-cardinal hover:text-white">
+              <Reveal as="li" key={i} delay={i * 50} className="group flex items-start gap-4 bg-white p-6 transition-colors duration-200 hover:bg-cardinal hover:text-white md:last:odd:col-span-2">
                 <span className="mt-0.5 grid size-7 shrink-0 place-items-center border-2 border-ink bg-ink text-white group-hover:border-white">
                   <Check size={14} strokeWidth={2.2} />
                 </span>
@@ -106,7 +106,9 @@ export default function ServiceDetail({ service: s }: { service?: Service }) {
       <section className="border-t-2 border-ink bg-porcelain py-20 md:py-28">
         <div className="container-rem">
           <h2 className="display text-[36px] md:text-[64px]">{t('Pairs well with', 'Се комбинира со')}</h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {/* FIX (overflow): three cards from 768px left ~150px for a title, so titles ran out of the cards and came out
+              at three different sizes. Three columns now start at lg, and the titles share one size (data-fit-group). */}
+          <div data-fit-group className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <Link key={r.slug} to={`/services/${r.slug}`} className="lift group flex min-h-60 flex-col border-2 border-ink bg-white p-8 transition-colors hover:bg-ink hover:text-white">
                 <div className="flex items-start justify-between">
