@@ -14,7 +14,8 @@ class LatestInquiries extends TableWidget
 {
     protected static ?int $sort = 2;
 
-    protected int|string|array $columnSpan = 'full';
+    // Half width: "Upcoming meetings" sits next to it (topic and property are hidden columns, shown on demand).
+    protected int|string|array $columnSpan = 1;
 
     protected static ?string $heading = 'Latest inquiries';
 
@@ -27,8 +28,10 @@ class LatestInquiries extends TableWidget
                 TextColumn::make('created_at')->label('Received')->since(),
                 TextColumn::make('status')->badge(),
                 TextColumn::make('name')->description(fn (Inquiry $record): string => $record->email),
-                TextColumn::make('topic')->badge()->color('gray'),
-                TextColumn::make('property.name.en')->label('Property')->placeholder('—'),
+                TextColumn::make('topic')->badge()->color('gray')
+                    ->toggleable(isToggledHiddenByDefault: true), // half-width widget: shown on demand
+                TextColumn::make('property.name.en')->label('Property')->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true), // half-width widget: shown on demand
             ])
             ->recordUrl(fn (Inquiry $record): string => InquiryResource::getUrl('view', ['record' => $record]))
             ->headerActions([

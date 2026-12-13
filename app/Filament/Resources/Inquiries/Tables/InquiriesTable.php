@@ -39,6 +39,7 @@ class InquiriesTable
             ->recordActions([
                 ViewAction::make(),
                 InquiryResource::statusAction(),
+                InquiryResource::scheduleMeetingAction(),
             ]);
     }
 }

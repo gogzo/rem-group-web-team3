@@ -69,6 +69,9 @@ Enums in `app/Enums`: PropertyType, Deal, ServiceGroup, InquiryStatus, InquiryTo
     it JSON.stringifies CONTACT/AREAS/SERVICES/PROPERTIES/FAQS/REVIEWS (script: database/seeders/data/export-design-data.mts).
   - Seeders are re-runnable (updateOrCreate by slug / position); DesignData::storeImage copies public/images → public disk.
   - Admin user from ADMIN_EMAIL / ADMIN_PASSWORD via config/rem.php (AdminUserSeeder, sets is_admin).
+  - Presentation data: `DemoSeeder` (NOT in DatabaseSeeder; `php artisan db:seed --class=DemoSeeder`). 15 listings
+    (`demo-*` slugs, `is_sample` via MARK_AS_SAMPLE), 16 inquiries + 15 meetings recognised by `@example.com` emails
+    (deleted and recreated on every run; dates relative to today, weekends moved to weekdays). Real rows are untouched.
   - Shared Inertia prop `site` = { contact, areas, services (summary) } → `resources/js/lib/site.ts` hooks
     (useContact, useServices, useServiceBySlug, useFaqs). Components define local CONTACT/SERVICES/AREAS from these
     hooks so the design JSX stays unchanged. `data.ts` keeps only TYPES, DEALS, priceLabel, ServiceSlug.
@@ -139,6 +142,53 @@ Enums in `app/Enums`: PropertyType, Deal, ServiceGroup, InquiryStatus, InquiryTo
   - Properties filter reloads ask for `only: ['properties', 'meta']`.
 - [ ] h. Tests + final visual check
 
+## Feature: Google Calendar meetings in the admin (brief: c:\Users\Martina\Desktop\cal.txt)
+Admin-only; the public site is untouched. Decisions (user-approved in phase 0): Google API through Laravel's
+`Http` client (no google/apiclient); calendar page with `saade/filament-fullcalendar` v5 (approved, installed in
+phase b); scheduling from an inquiry sets a New inquiry to Contacted; all admins see/edit all meetings, each
+meeting syncs to its owner's calendar; nav group "Schedule" (Calendar, Meetings) right below Inquiries.
+- [x] a. Data model + Meetings resource
+  - Enums `MeetingStatus` (scheduled/done/cancelled/no_show), `MeetingLocation` (office/property/online),
+    `GoogleSyncStatus` (pending/synced/failed; null on a meeting = owner has not connected Google).
+  - `meetings` table: owner `user_id` (restrict on delete), optional `inquiry_id`/`property_id` (null on delete),
+    client fields, `starts_at`/`ends_at` in UTC + CHECK `ends_at > starts_at`, location + address, notes, status,
+    `add_meet_link`/`invite_client` (off by default), Google fields (`google_event_id`, `google_meet_url`,
+    `sync_status`, `sync_error`, `synced_at`), which are not fillable: only the sync job (phase c) sets them.
+  - `app/Filament/Resources/Meetings/`: `MeetingForm::components()` is the one meeting form, reused by the
+    calendar modals and the inquiry action. Times are entered/shown in Europe/Skopje (`->timezone()`).
+    New start → end = start + 1 h. Address prefilled from Site settings (office) or the property's location line
+    (properties have no exact address). Meet toggle only for online; "Invite the client" requires an email.
+  - Verified with Livewire checks (create/edit/validation/list/DB constraint) and in-process page renders.
+- [x] b. Calendar page + inquiry action + dashboard widget
+  - `saade/filament-fullcalendar` v5.0 (MIT, FullCalendar 7 bundled; standard views only, no premium license).
+    Registered in AdminPanelProvider (selectable, editable, timezone = rem.display_timezone, locale en-gb).
+    theme.css imports its CSS + `@source` for its views. Its assets are published by `filament:upgrade`
+    (composer post-autoload-dump) into `public/js/saade` → gitignored like `public/js/filament`.
+    The plugin also registers a public route `filament-fullcalendar/icalendar-feed`: it only proxies feed
+    URLs encrypted with APP_KEY (we configure none), so it cannot be used to fetch arbitrary URLs.
+  - `Resources/Meetings/Widgets/MeetingsCalendar` (not in app/Filament/Widgets, so it stays off the dashboard),
+    shown by `Pages/Calendar` (Schedule group). No form() of its own: the plugin uses MeetingResource's form.
+    Week view first (day view on phones: the list view squeezed times/titles), Monday first, 07–21, 24 h,
+    no all-day row, 15-min snapping, `slotMinHeight` 44 px (room for ~3 title lines; a CSS height on the
+    rows does not work, FullCalendar computes it), `contentHeight` 640 (default follows width → tiny on phones).
+    Times in the form use Filament's picker (`native(false)`, d.m.Y H:i): the browser's own showed AM/PM.
+    A single slot click (15 min) becomes a 1-hour meeting.
+    Overrides: click a meeting → edit (plugin default is a read-only view); `getSelectionRecordAttributes()`
+    fills the create form in Skopje time (plugin gives UTC, but our pickers hold Skopje time) and turns a
+    whole-day click into 10:00–11:00. Drag/resize save at once (`$startAttribute`/`$endAttribute`).
+    Styling: class hooks `rem-fc-*` set in `config()` and styled in theme.css (FullCalendar's own class
+    names are not stable); cancelled meetings get `rem-cancelled` (faded, crossed out).
+  - `InquiryResource::scheduleMeetingAction()` (inquiry table rows + view page): MeetingForm in a modal,
+    `mountUsing` = `fill()` (keeps defaults) + `fillPartially()` with name/email/phone/property/inquiry; with a
+    property → location "At the property" + title "Viewing: …". Saving sets a New inquiry to Contacted.
+    MeetingForm works outside a Meeting record: the inquiry select uses options (not `relationship()`), the
+    sync-status entry checks `$record instanceof Meeting`.
+  - `Widgets/UpcomingMeetings` (scheduled, next 7 days) next to `LatestInquiries` (now half width).
+  - Testing note: inside a widget, `fillForm()` fills the widget's own form, not the modal: set
+    `mountedActions.0.data.*`. Table row actions: `mountAction(TestAction::make('x')->table($record))`.
+- [ ] c. Google OAuth + sync
+- [ ] d. Tests
+
 ## Local environment
 - PostgreSQL 17 runs in Docker (`docker-compose.yml`, container `rem-postgres`), PHP stays on XAMPP.
   `docker compose up -d` to start (Docker Desktop must be running). Credentials come from `.env`.
@@ -171,5 +221,12 @@ Enums in `app/Enums`: PropertyType, Deal, ServiceGroup, InquiryStatus, InquiryTo
     bordered/filled box, text/controls covered by images or text, sideways scroll) on every page × EN/MK ×
     360/390/768/1024/1280/1440, plus mobile menu, dropdowns, every inquiry topic and the filter panel.
   - Pixel diffs against the Make are no longer 0 where these fixes apply; that is expected.
-- Favicon missing from the Make export — ask the user for the file.
+- DESIGN CHANGE (user request, frpr.txt): new logo. `resources/js/assets/logo.svg` (black letters) and `logo-light.svg`
+  (white letters) are byte copies of the supplied rem-logo.svg / rem-logo_invert.svg; the only edit is the viewBox,
+  cropped to the getBBox of the artwork (`6.25 59.68 147.43 43.32`, ratio ≈ 3.403). `Logo` renders an `<img>` (the
+  files carry generic `.cls-1/.cls-2` styles that would leak page-wide if inlined); `light` = white-letter file, used
+  on the dark footer (the only dark background with a logo). Sizes keep the old heights: header `h-9 w-[122.5px]`,
+  footer `h-14 w-[190.6px]`. `.logo-light` CSS removed. Admin brandLogo still inlines logo.svg (XML declaration
+  stripped), sized by `.fi-logo svg { height: 100%; width: auto }` → 123×36.
+- Favicon missing from the Make export — ask the user for the file. Candidate: the red building mark alone (see frpr).
 - `laravel/pint` (dev, from the skeleton) has a medium advisory; `composer update laravel/pint` fixes it (>=1.32.2).

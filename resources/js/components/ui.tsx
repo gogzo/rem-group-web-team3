@@ -11,7 +11,8 @@ import {
   Sparkles,
   type LucideProps,
 } from 'lucide-react'
-import logoRaw from '../assets/logo.svg?raw'
+import logoUrl from '../assets/logo.svg'
+import logoLightUrl from '../assets/logo-light.svg'
 import { Link } from '../lib/links'
 
 const ICONS: Record<string, ElementType<LucideProps>> = {
@@ -30,16 +31,15 @@ export function Icon({ name, ...p }: { name: string } & LucideProps) {
   return <C strokeWidth={1.75} {...p} />
 }
 
-/** `light` switches the logo's dark parts to white (the .logo-light rules in app.css) for dark backgrounds. */
+/**
+ * DESIGN CHANGE (user request): new logo files (assets/logo.svg = black letters, logo-light.svg = white letters,
+ * viewBox cropped to the artwork). `light` = the white-letter file, for dark backgrounds.
+ * Rendered as <img>: each file's own <style> (.cls-1/.cls-2) stays inside the image instead of applying to the page.
+ * Size it with a height and the matching width (artwork ratio 147.43 / 43.32 ≈ 3.403); object-contain
+ * guarantees it is never stretched.
+ */
 export function Logo({ className = '', light }: { className?: string; light?: boolean }) {
-  return (
-    <span
-      role="img"
-      aria-label="REM Real Estate"
-      className={`logo-svg inline-block ${light ? 'logo-light' : ''} ${className}`}
-      dangerouslySetInnerHTML={{ __html: logoRaw }}
-    />
-  )
+  return <img src={light ? logoLightUrl : logoUrl} alt="REM Real Estate" draggable={false} className={`inline-block object-contain ${className}`} />
 }
 
 type Variant = 'primary' | 'dark' | 'outline' | 'outline-light' | 'light' | 'ghost'

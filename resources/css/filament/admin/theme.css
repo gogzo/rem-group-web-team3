@@ -3,6 +3,10 @@
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 
+/* Calendar plugin (saade/filament-fullcalendar): its styles, and its Blade views for Tailwind to scan. */
+@import '../../../../vendor/saade/filament-fullcalendar/resources/css/filament-fullcalendar.css';
+@source '../../../../vendor/saade/filament-fullcalendar/resources/views/**/*.blade.php';
+
 /*
  * REM admin theme: the site's look on top of Filament.
  * Colours, fonts and the logo are set in AdminPanelProvider; this file only does shape:
@@ -264,4 +268,55 @@
 
 .fi-avatar {
     border-radius: 0;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Calendar (Schedule → Calendar, saade/filament-fullcalendar). Corners are already square (radius vars
+ * above). The rem-fc-* classes are set in MeetingsCalendar::config(), because FullCalendar's generated
+ * class names change between releases.
+ * ---------------------------------------------------------------------------------------------- */
+.rem-fc-event {
+    border: 2px solid var(--rem-ink) !important;
+    box-shadow: 2px 2px 0 var(--rem-ink);
+    font-weight: 700;
+}
+
+.rem-fc-event:hover {
+    box-shadow: 3px 3px 0 var(--rem-cardinal);
+}
+
+/* Day names, hours and list day headings: the site's mono uppercase labels. */
+.rem-fc-label {
+    font-family: var(--mono-font-family), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.rem-fc-now {
+    border-color: var(--rem-cardinal) !important;
+    border-top-width: 2px !important;
+}
+
+/* A cancelled meeting stays visible, crossed out. */
+.rem-cancelled {
+    opacity: 0.6;
+}
+
+.rem-cancelled .fi-fc-event-title {
+    text-decoration: line-through;
+}
+
+/* Meeting titles wrap at spaces instead of being cut off; taller half-hour rows give a one-hour meeting
+   room for its time and about three lines of title (slotMinHeight in MeetingsCalendar). No mid-word breaks. */
+.rem-fc-event {
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+
+.rem-fc-event .fi-fc-event-title {
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
 }

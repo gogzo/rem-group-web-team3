@@ -18,6 +18,7 @@ class ViewInquiry extends ViewRecord
                 ->icon('heroicon-o-envelope')
                 ->color('gray')
                 ->url(fn (): string => 'mailto:'.$this->record->email),
+            InquiryResource::scheduleMeetingAction(),
             InquiryResource::statusAction(),
         ];
     }

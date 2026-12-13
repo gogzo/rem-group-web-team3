@@ -3,23 +3,28 @@
 namespace App\Filament\Resources\Inquiries;
 
 use App\Enums\InquiryStatus;
+use App\Enums\MeetingLocation;
 use App\Filament\Resources\Inquiries\Pages\ListInquiries;
 use App\Filament\Resources\Inquiries\Pages\ViewInquiry;
 use App\Filament\Resources\Inquiries\Schemas\InquiryInfolist;
 use App\Filament\Resources\Inquiries\Tables\InquiriesTable;
+use App\Filament\Resources\Meetings\MeetingResource;
+use App\Filament\Resources\Meetings\Schemas\MeetingForm;
 use App\Models\Inquiry;
+use App\Models\Meeting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 /**
- * Inquiries sent from the site's form. Read-only: the only change an admin makes is the status
- * (new → contacted → closed).
+ * Inquiries sent from the site's form. Read-only: an admin changes the status (new → contacted → closed)
+ * or schedules a meeting from it.
  */
 class InquiryResource extends Resource
 {
@@ -76,6 +81,49 @@ class InquiryResource extends Resource
             ->action(function (Inquiry $record, array $data): void {
                 $record->update(['status' => $data['status']]);
                 Notification::make()->success()->title('Status: '.$record->status->label())->send();
+            });
+    }
+
+    /**
+     * "Schedule meeting": the meeting form, filled from the inquiry. Saving links the meeting to the inquiry
+     * and moves a New inquiry to Contacted (Contacted/Closed stay as they are).
+     */
+    public static function scheduleMeetingAction(): Action
+    {
+        return Action::make('scheduleMeeting')
+            ->label('Schedule meeting')
+            ->icon(Heroicon::OutlinedCalendarDays)
+            ->modalHeading(fn (Inquiry $record): string => 'Schedule a meeting with '.$record->name)
+            ->modalSubmitActionLabel('Schedule')
+            ->modalWidth('5xl')
+            ->schema([Grid::make(3)->schema(MeetingForm::components())])
+            ->mountUsing(function (Schema $schema, Inquiry $record): void {
+                $schema->fill(); // keep the form's defaults (owner, status, office address)
+                $property = $record->property;
+                $prefill = [
+                    'title' => $property ? 'Viewing: '.($property->name['en'] ?? $property->slug) : $record->topic->label().': '.$record->name,
+                    'client_name' => $record->name,
+                    'client_email' => $record->email,
+                    'client_phone' => $record->phone,
+                    'inquiry_id' => $record->id,
+                    'property_id' => $property?->id,
+                ];
+                if ($property) { // a viewing happens at the property
+                    $prefill['location'] = MeetingLocation::Property->value;
+                    $prefill['address'] = $property->location['en'] ?? null;
+                }
+                $schema->fillPartially($prefill, array_keys($prefill));
+            })
+            ->action(function (Inquiry $record, array $data): void {
+                $meeting = Meeting::create([...$data, 'inquiry_id' => $record->id]);
+                if ($record->status === InquiryStatus::New) {
+                    $record->update(['status' => InquiryStatus::Contacted]);
+                }
+                Notification::make()->success()
+                    ->title('Meeting scheduled')
+                    ->body($meeting->starts_at->setTimezone(config('rem.display_timezone'))->format('D d M Y, H:i'))
+                    ->actions([Action::make('open')->label('Open meeting')->url(MeetingResource::getUrl('edit', ['record' => $meeting]))])
+                    ->send();
             });
     }
 

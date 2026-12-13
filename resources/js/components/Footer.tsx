@@ -37,7 +37,7 @@ export default function Footer() {
       <div className="container-rem pt-20 pb-10 md:pt-28">
         <div className="grid-12 gap-y-14">
           <div className="col-span-12 lg:col-span-4">
-            <Logo light className="h-14 w-[136px]" />
+            <Logo light className="h-14 w-[190.6px]" />
             <p className="mt-8 max-w-sm text-[16px] leading-relaxed text-white/70">
               {t(
                 'A complete 360° property partner in Skopje and across North Macedonia. Sales, rentals, management, furnishing and care, handled by one trusted team.',

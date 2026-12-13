@@ -245,16 +245,6 @@
   }
 }
 
-/* New REM logo on dark backgrounds: switch its dark parts to white.
-   Unlayered so it overrides the SVG's own inline (unlayered) styles. */
-.logo-light .rem-l-2,
-.logo-light .rem-l-3 {
-  fill: #fff;
-}
-.logo-light .rem-l-5 {
-  stroke: #fff;
-}
-
 /* ---------- Prototype page (pages/Prototype.tsx) ---------- */
 @layer components {
   /* Kinetic headings: each word rises out of its own mask. The mask reaches past the line box so accents

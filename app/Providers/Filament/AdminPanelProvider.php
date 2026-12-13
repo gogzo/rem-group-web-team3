@@ -19,6 +19,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Saade\FilamentFullCalendar\FilamentFullCalendarPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -31,9 +32,12 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             ->brandName('REM Admin')
-            // The site's logo file, inlined (one source: resources/js/assets/logo.svg).
+            // The site's logo file, inlined (one source: resources/js/assets/logo.svg; viewBox cropped to the artwork).
+            // Its XML declaration (first line) is dropped: it does not belong inside HTML.
             ->brandLogo(fn () => new HtmlString(
-                '<span role="img" aria-label="REM Real Estate" class="rem-logo">'.file_get_contents(resource_path('js/assets/logo.svg')).'</span>'
+                '<span role="img" aria-label="REM Real Estate" class="rem-logo">'
+                .preg_replace('/^\s*<\?xml[^>]*\?>\s*/', '', file_get_contents(resource_path('js/assets/logo.svg')))
+                .'</span>'
             ))
             ->brandLogoHeight('2.25rem')
             // No favicon in the design export yet: used as soon as public/favicon.png exists.
@@ -42,7 +46,7 @@ class AdminPanelProvider extends PanelProvider
             // Same fonts and Google Fonts URL as the site (resources/css/app.css).
             ->font('Manrope', url: 'https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap', provider: GoogleFontProvider::class)
             ->monoFont('JetBrains Mono', provider: LocalFontProvider::class)
-            ->navigationGroups(['Listings', 'Content', 'Settings'])
+            ->navigationGroups(['Schedule', 'Listings', 'Content', 'Settings'])
             ->colors([
                 // Cardinal #c8102e is shade 600, the shade Filament uses for buttons, links and active states.
                 'primary' => [
@@ -55,6 +59,14 @@ class AdminPanelProvider extends PanelProvider
                     500 => '#7c7c7c', 600 => '#5a5a5a', 700 => '#444444', 800 => '#333333', 900 => '#222222', 950 => '#161616',
                 ],
             ])
+            // Calendar page (Schedule → Calendar): click to create, drag to move, all in Skopje time.
+            ->plugin(
+                FilamentFullCalendarPlugin::make()
+                    ->selectable()
+                    ->editable()
+                    ->timezone(config('rem.display_timezone'))
+                    ->locale('en-gb')
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

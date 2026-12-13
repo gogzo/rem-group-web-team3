@@ -173,7 +173,7 @@ export default function Header({ route }: { route: Route }) {
     >
       <div className="container-rem flex h-20 items-center justify-between gap-6">
         <Link to="/" aria-label="REM Real Estate home" className="shrink-0 text-ink">
-          <Logo className="h-9 w-[88px]" />
+          <Logo className="h-9 w-[122.5px]" />
         </Link>
 
         <nav aria-label="Main" className="hidden xl:block">
@@ -289,7 +289,7 @@ export default function Header({ route }: { route: Route }) {
         <div className="fade-in fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white xl:hidden" role="dialog" aria-modal="true">
           <div className="container-rem flex h-20 shrink-0 items-center justify-between">
             <Link to="/" className="text-ink">
-              <Logo className="h-9 w-[88px]" />
+              <Logo className="h-9 w-[122.5px]" />
             </Link>
             <button
               type="button"
