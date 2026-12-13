@@ -5,6 +5,17 @@ PORT="${PORT:-10000}"
 sed -i "s/Listen 80/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -i "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
+# Runtime storage and bootstrap caches live in /tmp.
+mkdir -p /tmp/storage/framework/cache /tmp/storage/framework/sessions /tmp/storage/framework/views /tmp/storage/logs /tmp/storage/app/public /tmp/bootstrap/cache
+chmod -R 777 /tmp/storage /tmp/bootstrap
+
+# Public disk: the symlink public/storage cannot be created on a read-only app dir, so Apache serves
+# /storage from /tmp/storage/app/public (Alias) and the demo photos are copied there on every start.
+for d in properties services; do
+  mkdir -p /tmp/storage/app/public/$d
+  cp -n /var/www/html/public/images/*.jpg /tmp/storage/app/public/$d/ 2>/dev/null || true
+done
+
 if [ -z "$APP_KEY" ]; then echo "APP_KEY is not set"; exit 1; fi
 
 # One Postgres database can host both sites: each site lives in its own schema (DB_SCHEMA).
@@ -20,6 +31,6 @@ if [ "$USERS" = "COUNT=0" ]; then
   php artisan db:seed --force
 fi
 
-php artisan storage:link --force >/dev/null 2>&1 || true
-chown -R www-data:www-data storage bootstrap/cache
+chown -R www-data:www-data /tmp/storage /tmp/bootstrap 2>/dev/null || true
+chmod -R 777 /tmp/storage /tmp/bootstrap
 exec apache2-foreground

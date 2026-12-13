@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && printf '<Directory ${APACHE_DOCUMENT_ROOT}>\n    AllowOverride All\n</Directory>\nSetEnvIf X-Forwarded-Proto "https" HTTPS=on\n' > /etc/apache2/conf-available/render.conf \
+    && printf '<Directory ${APACHE_DOCUMENT_ROOT}>\n    AllowOverride All\n</Directory>\nSetEnvIf X-Forwarded-Proto "https" HTTPS=on\nAlias /storage /tmp/storage/app/public\n<Directory /tmp/storage/app/public>\n    Require all granted\n    Options -Indexes\n</Directory>\n' > /etc/apache2/conf-available/render.conf \
     && a2enconf render
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -38,6 +38,10 @@ RUN APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= composer install
 
 COPY docker/render-entrypoint.sh /usr/local/bin/render-entrypoint
 RUN chmod +x /usr/local/bin/render-entrypoint
-ENV PORT=10000
+# Writable runtime locations: Laravel must not write into the app directory (read-only or foreign owner on some hosts).
+ENV PORT=10000 \
+    LARAVEL_STORAGE_PATH=/tmp/storage \
+    APP_PACKAGES_CACHE=/tmp/bootstrap/cache/packages.php \
+    APP_SERVICES_CACHE=/tmp/bootstrap/cache/services.php
 EXPOSE 10000
 CMD ["render-entrypoint"]
