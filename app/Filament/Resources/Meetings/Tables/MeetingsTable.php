@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\Meetings\Tables;
 
 use App\Enums\GoogleSyncStatus;
+use App\Enums\MailStatus;
 use App\Enums\MeetingLocation;
 use App\Enums\MeetingStatus;
+use App\Filament\Resources\Meetings\MeetingActions;
 use App\Models\Meeting;
 use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -35,7 +38,13 @@ class MeetingsTable
                     ->description(fn (Meeting $record): ?string => $record->client_email)
                     ->searchable(['client_name', 'client_email', 'client_phone']),
                 TextColumn::make('location')->badge()->color('gray'),
-                TextColumn::make('status')->badge(),
+                TextColumn::make('status')->badge()
+                    ->icon(fn (Meeting $record) => $record->proposed_by_ai ? Heroicon::OutlinedSparkles : null)
+                    ->tooltip(fn (Meeting $record): ?string => $record->proposed_by_ai ? 'Proposed by the AI scheduler' : null),
+                TextColumn::make('mail_status')->label('Email')->badge()->placeholder('—')
+                    ->tooltip(fn (Meeting $record): ?string => $record->mail_error)
+                    ->toggleable(),
+                TextColumn::make('client_response')->label('Answer')->badge()->placeholder('—')->toggleable(),
                 TextColumn::make('user.name')->label('Owner')->toggleable(),
                 TextColumn::make('sync_status')->label('Google')
                     ->badge()
@@ -49,9 +58,13 @@ class MeetingsTable
                 SelectFilter::make('location')->options(MeetingLocation::class),
                 SelectFilter::make('user_id')->label('Owner')
                     ->options(fn () => User::query()->where('is_admin', true)->orderBy('name')->pluck('name', 'id')),
+                SelectFilter::make('mail_status')->label('Email')->options(MailStatus::class),
                 SelectFilter::make('sync_status')->label('Google')->options(GoogleSyncStatus::class),
             ])
             ->recordActions([
+                MeetingActions::confirm(),
+                MeetingActions::changeAndConfirm(),
+                MeetingActions::reject(),
                 EditAction::make(),
             ])
             ->toolbarActions([

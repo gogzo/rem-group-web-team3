@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\MeetingResponseController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ServiceController;
@@ -32,6 +33,13 @@ $pages = function () {
 // its copy when nothing changed (see the class).
 Route::middleware(['locale:en', RevalidatePages::class])->name('en.')->group($pages);
 Route::prefix('mk')->middleware(['locale:mk', RevalidatePages::class])->name('mk.')->group($pages);
+
+// Attendance answer from the client meeting email: signed link that expires when the meeting starts.
+// The page is in the meeting's language, so it is not registered per language.
+Route::middleware(['signed', 'throttle:20,1'])->group(function () {
+    Route::get('/meetings/{meeting}/respond', [MeetingResponseController::class, 'show'])->name('meeting.respond');
+    Route::post('/meetings/{meeting}/respond', [MeetingResponseController::class, 'store']);
+});
 
 // Not per language: one sitemap lists both. (public/robots.txt was removed so this route answers.)
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');

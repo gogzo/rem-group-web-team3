@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Scheduling\BusyTimes;
+use App\Scheduling\NoExternalBusyTimes;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Outside busy times for the scheduler. Swap for the Google free/busy source in calendar phase c.
+        $this->app->bind(BusyTimes::class, NoExternalBusyTimes::class);
     }
 
     /**

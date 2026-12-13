@@ -197,8 +197,41 @@ meeting syncs to its owner's calendar; nav group "Schedule" (Calendar, Meetings)
   - `Widgets/UpcomingMeetings` (scheduled, next 7 days) next to `LatestInquiries` (now half width).
   - Testing note: inside a widget, `fillForm()` fills the widget's own form, not the modal: set
     `mountedActions.0.data.*`. Table row actions: `mountAction(TestAction::make('x')->table($record))`.
-- [ ] c. Google OAuth + sync
+- [ ] c. Google OAuth + sync (then bind a Google BusyTimes source and sync on confirm)
 - [ ] d. Tests
+
+## Feature: client meeting emails + AI scheduler (brief: c:\Users\Martina\Desktop\agent.txt)
+Built in one go (user asked for speed). Decisions: Google parts off until calendar phase c (BusyTimes interface bound
+to NoExternalBusyTimes in AppServiceProvider); attendance buttons included; rejected proposals kept as status `rejected`.
+No packages added. **Needs a queue worker** (`php artisan queue:work`; `composer dev` runs queue:listen).
+- Schema (migration 2026_12_14_000001): MeetingStatus + `proposed`/`rejected` (CHECK replaced); meetings: locale,
+  notify_client, ics_sequence, mail_status/error/sent_at, client_response/responded_at, proposed_by_ai, ai_explanation,
+  ai_alternatives (UTC), confirmed_by/at, changed_by/at, rejected_by/at/reason; inquiries.scheduling_status;
+  site_settings.business_hours (jsonb; SiteSetting::businessHours() fills missing keys, saved empty values win);
+  table ai_runs. Enums: MailStatus, MeetingEmailKind, ClientResponse, SchedulingStatus, AiRunOutcome.
+- Emails: Meeting::booted() decides (created scheduled / proposed→scheduled = confirmed; time/place change on a
+  scheduled meeting = updated, SEQUENCE+1; scheduled→cancelled = cancelled, SEQUENCE+1; never for proposed) and queues
+  SendMeetingEmail after commit (3 tries; failed() → mail_status failed; an outdated sequence is skipped).
+  MeetingEmail: markdown mail/meeting, theme resources/views/vendor/mail/html/themes/rem.css, header logo
+  public/images/email-logo.png (a PNG of logo.svg: mail clients do not show SVG), locale = meeting locale,
+  texts lang/{en,mk}/meeting.php, replyTo = owner. Public properties of a Mailable override its view data, so the
+  kind property is called `emailKind`. Client/admin text goes through MailText::md() (markdown-escaped).
+  Ics (hand-built RFC 5545) + GoogleCalendarLink.
+- Attendance links: signed `meeting.respond` (expires when the meeting starts); GET shows a question, POST saves
+  (mail scanners open links). Page resources/views/meeting-response.blade.php, in the meeting's language.
+- Availability (app/Scheduling/Availability): business hours, lunch, holidays, grid, notice, scheduled+proposed
+  meetings with buffer, external busy times. problem() for AI checks; clash() (overlap only) when an admin confirms.
+- AI: config rem.ai (AI_SCHEDULER_ENABLED, AI_BASE_URL, AI_API_KEY, AI_MODEL=openai/gpt-oss-120b,
+  AI_REASONING_EFFORT, AI_STRICT_SCHEMA). AiClient (Http, 3 attempts, retry-after, Sleep). MeetingAgent: tool loop
+  (get_availability, get_property), then one tool-less strict json_schema request (Groq cannot combine both), checks,
+  one retry with the error. Sends no client name/email/phone; the message is masked. ProposeMeeting job (unique per
+  inquiry; skips Stay/RentACar unless started by hand) saves a `proposed` meeting or sets needs_manual; every run is
+  logged in ai_runs. Dispatched by InquiryController when enabled, and by "Suggest a meeting" on inquiries.
+- Admin: MeetingActions (confirm / change and confirm with the alternatives as quick picks / reject / resend) in the
+  meetings table, edit page, MeetingsToConfirm dashboard widget and calendar; nav badge + Proposals tab; proposals
+  amber and dashed in the calendar (.rem-proposed), rejected ones hidden; "AI scheduler runs" log under Settings.
+- Tests: tests/Feature/Meetings (35; clock frozen Mon 4 Jan 2027 08:00 Skopje; Http::fake, Mail::fake, Sleep::fake).
+- The browser check used a local OpenAI-compatible stand-in (no Groq key in .env); .env was restored afterwards.
 
 ## Local environment
 - PostgreSQL 17 runs in Docker (`docker-compose.yml`, container `rem-postgres`), PHP stays on XAMPP.

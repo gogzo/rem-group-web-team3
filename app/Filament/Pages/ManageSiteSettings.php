@@ -6,7 +6,10 @@ use App\Filament\Support\Translatable;
 use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -35,7 +38,9 @@ class ManageSiteSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(SiteSetting::current()->attributesToArray());
+        $settings = SiteSetting::current();
+        // Business hours: show the defaults until they are saved once.
+        $this->form->fill([...$settings->attributesToArray(), 'business_hours' => $settings->businessHours()]);
     }
 
     public function form(Schema $schema): Schema
@@ -60,6 +65,26 @@ class ManageSiteSettings extends Page
                     Translatable::fields('address', 'Address'),
                     Translatable::fields('service_area', 'Service area line (footer and contact page)', textarea: true, rows: 2),
                 ]),
+                // Used by the AI scheduler to find free times (App\Scheduling\Availability). Times are Skopje time.
+                Section::make('Business hours')
+                    ->description('When meetings can be booked. The AI scheduler only proposes times inside these hours.')
+                    ->columns(4)
+                    ->schema([
+                        CheckboxList::make('business_hours.days')->label('Working days')->columnSpanFull()->columns(7)->required()
+                            ->options([1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday']),
+                        TimePicker::make('business_hours.open')->label('Opens')->seconds(false)->required(),
+                        TimePicker::make('business_hours.close')->label('Closes')->seconds(false)->required()->after('business_hours.open'),
+                        TimePicker::make('business_hours.lunch_from')->label('Lunch break from')->seconds(false),
+                        TimePicker::make('business_hours.lunch_to')->label('Lunch break until')->seconds(false)
+                            ->after('business_hours.lunch_from')->requiredWith('business_hours.lunch_from'),
+                        TextInput::make('business_hours.slot_minutes')->label('Time grid (minutes)')->numeric()->required()
+                            ->in([15, 30, 60])->helperText('15, 30 or 60: meetings start on this grid.'),
+                        TextInput::make('business_hours.buffer_minutes')->label('Buffer between meetings (minutes)')->numeric()->required()->minValue(0)->maxValue(120),
+                        TextInput::make('business_hours.min_notice_hours')->label('Minimum notice (hours)')->numeric()->required()->minValue(0)->maxValue(336),
+                        TagsInput::make('business_hours.holidays')->label('Holidays (closed)')->columnSpanFull()
+                            ->placeholder('YYYY-MM-DD, then Enter')
+                            ->nestedRecursiveRules(['date_format:Y-m-d']),
+                    ]),
             ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Meetings\Widgets;
 
 use App\Enums\MeetingStatus;
+use App\Filament\Resources\Meetings\MeetingActions;
 use App\Models\Meeting;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -69,7 +70,8 @@ class MeetingsCalendar extends FullCalendarWidget
 
     public function fetchEvents(FetchInfo $info): array
     {
-        return $info->overlapping(Meeting::query()->with('user'), 'starts_at', 'ends_at')
+        // Rejected AI proposals stay in the Meetings list for the record, but not in the calendar.
+        return $info->overlapping(Meeting::query()->with('user')->where('status', '!=', MeetingStatus::Rejected), 'starts_at', 'ends_at')
             ->get()
             ->map(fn (Meeting $m): EventData => EventData::make()
                 ->id($m->id)
@@ -82,7 +84,11 @@ class MeetingsCalendar extends FullCalendarWidget
                     $m->location->getLabel().($m->address ? ': '.$m->address : ''),
                     $m->status->getLabel().' · '.$m->user->name,
                 ]))
-                ->extraProperties($m->status === MeetingStatus::Cancelled ? ['className' => 'rem-cancelled'] : []))
+                ->extraProperties(match ($m->status) {
+                    MeetingStatus::Cancelled => ['className' => 'rem-cancelled'],
+                    MeetingStatus::Proposed => ['className' => 'rem-proposed'],
+                    default => [],
+                }))
             ->all();
     }
 
@@ -106,6 +112,8 @@ class MeetingsCalendar extends FullCalendarWidget
     protected function modalActions(): array
     {
         return [
+            MeetingActions::confirm()->cancelParentActions(),
+            MeetingActions::reject()->cancelParentActions(),
             EditAction::make()
                 ->modalWidth('5xl')
                 ->extraModalFooterActions([

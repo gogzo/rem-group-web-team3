@@ -54,7 +54,7 @@ class User extends Authenticatable implements FilamentUser
     /** Only admins may open the Filament panel (/admin). is_admin is set by AdminUserSeeder, never by a form. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_admin;
+        return (bool) $this->is_admin; // null when the attribute was never loaded: no access
     }
 
     /** Meetings this admin owns (synced to their Google Calendar). */

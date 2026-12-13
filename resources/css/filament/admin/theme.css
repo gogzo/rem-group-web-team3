@@ -320,3 +320,11 @@
     overflow-wrap: normal;
     word-break: normal;
 }
+
+/* AI proposals in the calendar: amber, dashed, until an admin confirms them. */
+.rem-proposed {
+    background-color: #fff7e0 !important;
+    border-style: dashed !important;
+    border-color: #b45309 !important;
+    color: #7c2d12 !important;
+}
